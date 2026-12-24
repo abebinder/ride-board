@@ -58,9 +58,6 @@ let routeLine;
 let selected = null;
 
 const miles = (t) => L.latLng(t.start).distanceTo(t.end) / 1609.34;
-const when = (t) => (t.leavesNow ? 'Now' : new Date(t.leavesAt).toLocaleString([], {
-  weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-}));
 
 async function loadTrips() {
   try {
@@ -107,7 +104,7 @@ function card(t, isMine) {
     el('div', { className: 'top' },
       el('div', { className: 'route' }, t.startLabel, el('small', { textContent: 'to' }), t.endLabel),
       el('div', { className: 'price-tag', textContent: '$' + t.offer })),
-    el('p', { className: 'meta', textContent: `${when(t)} · ${t.name} · about ${Math.max(1, Math.round(miles(t)))} mi straight line` }));
+    el('p', { className: 'meta', textContent: `${t.name} · about ${Math.max(1, Math.round(miles(t)))} mi straight line` }));
   const error = el('p', { className: 'error', hidden: true });
   error.setAttribute('role', 'alert');
   const run = (button, fn) => async () => {
@@ -147,7 +144,7 @@ function card(t, isMine) {
 
 function contactPanel(t, { app, handle }) {
   const message = `Hi ${t.name}, I saw your trip on Ride Board: ${t.startLabel} to ${t.endLabel}, ` +
-    `${t.leavesNow ? 'leaving now' : when(t)}, $${t.offer}. I can drive you. Does that still work?`;
+    `$${t.offer}. I can drive you. Does that still work?`;
   const m = encodeURIComponent(message);
   const link = {
     whatsapp: `https://wa.me/${handle.slice(1)}?text=${m}`,
@@ -302,7 +299,6 @@ const exact = (marker) => {
 };
 
 form.addEventListener('change', () => {
-  form.leavesAt.hidden = form.when.value !== 'later';
   const telegram = form.contactApp.value === 'telegram';
   $('#handle-label').textContent = telegram ? 'Telegram username' : 'Phone number';
   form.contactHandle.inputMode = telegram ? 'text' : 'tel';
@@ -325,7 +321,6 @@ form.addEventListener('submit', async (e) => {
     const { id, code } = await api('POST', '/trips', {
       start: exact(points.start), end: exact(points.end),
       startLabel: form.startLabel.value, endLabel: form.endLabel.value,
-      leavesNow: form.when.value === 'now', leavesAt: new Date(form.leavesAt.value).getTime(),
       offer: Number(form.offer.value), name: form.elements.name.value,
       contactApp: form.contactApp.value, contactHandle: form.contactHandle.value,
     });

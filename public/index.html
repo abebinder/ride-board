@@ -62,15 +62,6 @@
       </div>
       <p class="hint">Drivers see these addresses and the exact pins.</p>
 
-      <fieldset>
-        <legend>When</legend>
-        <div class="choices">
-          <label><input type="radio" name="when" value="now" checked><span>Now</span></label>
-          <label><input type="radio" name="when" value="later"><span>Later</span></label>
-        </div>
-        <input type="datetime-local" name="leavesAt" aria-label="Date and time" hidden>
-      </fieldset>
-
       <label>Your offer
         <span class="money"><span aria-hidden="true">$</span><input name="offer" inputmode="numeric" maxlength="4" placeholder="25" autocomplete="off"></span>
       </label>
@@ -91,6 +82,7 @@
         <input name="contactHandle" maxlength="40" inputmode="tel" autocomplete="tel">
       </label>
 
+      <p class="hint">Trips are for right now. Yours comes down after an hour, or when you remove it.</p>
       <p class="error" id="form-error" role="alert"></p>
       <button class="primary" type="submit">Post trip</button>
     </form>

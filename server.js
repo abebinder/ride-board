@@ -24,7 +24,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS trips (
   id TEXT PRIMARY KEY,
   start_lat REAL, start_lng REAL, start_label TEXT,
   end_lat REAL, end_lng REAL, end_label TEXT,
-  leaves_now INTEGER, leaves_at INTEGER, expires_at INTEGER,
+  expires_at INTEGER,
   offer INTEGER, name TEXT,
   contact_app TEXT, contact_handle TEXT,
   code_hash TEXT
@@ -64,7 +64,6 @@ function contact(app, raw) {
 }
 
 function postTrip(b) {
-  const now = Date.now();
   const start = point(b.start, 'a start point');
   const end = point(b.end, 'an end point');
   const startLabel = text(b.startLabel, 'the start address', 200);
@@ -73,27 +72,25 @@ function postTrip(b) {
   if (!Number.isInteger(b.offer) || b.offer < 1 || b.offer > 9999) {
     throw fail(400, 'Enter an offer in whole dollars, from 1 to 9999.');
   }
-  const leavesNow = b.leavesNow === true;
-  const leavesAt = leavesNow ? now : b.leavesAt;
-  if (!Number.isFinite(leavesAt) || leavesAt < now - 60_000) throw fail(400, 'Choose a time in the future.');
   const handle = contact(b.contactApp, b.contactHandle);
 
   const id = crypto.randomUUID();
   const code = crypto.randomBytes(18).toString('base64url');
-  db.prepare('INSERT INTO trips VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(
+  db.prepare(`INSERT INTO trips (
+    id, start_lat, start_lng, start_label, end_lat, end_lng, end_label,
+    expires_at, offer, name, contact_app, contact_handle, code_hash
+  ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
     id, start.lat, start.lng, startLabel, end.lat, end.lng, endLabel,
-    leavesNow ? 1 : 0, leavesAt, leavesNow ? now + HOUR : leavesAt,
-    b.offer, name, b.contactApp, handle, hash(code));
+    Date.now() + HOUR, b.offer, name, b.contactApp, handle, hash(code));
   return { id, code };
 }
 
 function listTrips() {
-  return db.prepare('SELECT * FROM trips WHERE expires_at > ? ORDER BY leaves_at LIMIT 500').all(Date.now())
+  return db.prepare('SELECT * FROM trips WHERE expires_at > ? ORDER BY expires_at DESC LIMIT 500').all(Date.now())
     .map((t) => ({
       id: t.id,
       start: { lat: t.start_lat, lng: t.start_lng }, startLabel: t.start_label,
       end: { lat: t.end_lat, lng: t.end_lng }, endLabel: t.end_label,
-      leavesNow: !!t.leaves_now, leavesAt: t.leaves_at,
       offer: t.offer, name: t.name, contactApp: t.contact_app,
     }));
 }

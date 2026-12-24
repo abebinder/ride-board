@@ -30,7 +30,7 @@ The idea came from a Reddit thread: a rider and an Uber driver agreed to skip th
 - Chooses how to be contacted, for example WhatsApp, and gives their handle or number.
 - Selects a start point and an end point on a map. The post shows the exact address of each.
 - States what they would like to pay, as a starting point for negotiation.
-- Publishes the trip where nearby drivers can see it.
+- Publishes the trip where nearby drivers can see it. Every trip is for right now, so there is no date or time to choose.
 
 ### Driver (decided)
 - Sees posted trips nearby.
@@ -46,10 +46,10 @@ The idea came from a Reddit thread: a rider and an Uber driver agreed to skip th
 - Reporting posts
 
 ### Suggested details
-- Passenger gives a first name, plus a date and time for the trip.
+- Passenger gives a first name.
 - Contact options: WhatsApp, Signal, Telegram, text message.
 - The driver's first message is prefilled and opens in the chosen app. Signal does not support prefilled text, so offer copy buttons.
-- Posts disappear from the list once the trip time passes.
+- Posts disappear from the list one hour after posting.
 - A passenger can remove their own post using a secret code saved on their device.
 - Drivers see a reminder about permits and insurance before contacting someone.
 
@@ -71,7 +71,7 @@ No login is needed for any step. Test only with made-up trips and the owner's ow
 | Field | Notes |
 |---|---|
 | Start and end | Exact coordinates and address for each |
-| Trip time | Used to hide past trips |
+| Expiry time | One hour after posting, used to hide old trips |
 | Offer | Whole dollars |
 | First name | |
 | Contact app and handle | Never included in the list of trips |
@@ -79,7 +79,7 @@ No login is needed for any step. Test only with made-up trips and the owner's ow
 
 ### Actions (suggested)
 1. **Post** a trip and return its secret code
-2. **List** upcoming trips, without contact details
+2. **List** current trips, without contact details
 3. **Get contact** for one trip
 4. **Remove** a trip, with its code
 
