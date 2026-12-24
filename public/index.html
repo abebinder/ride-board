@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a5c41">
+<title>Ride Board</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Ride Board</h1>
+  <nav>
+    <a href="#trips">Trips</a>
+    <a href="#post">Post a trip</a>
+  </nav>
+</header>
+
+<main>
+  <section id="page-trips" hidden>
+    <div class="map-wrap">
+      <div id="trips-map" class="map"></div>
+      <button type="button" class="locate" data-map="trips">My location</button>
+    </div>
+    <div class="list-head">
+      <h2 id="count" aria-live="polite">Loading trips</h2>
+      <button type="button" id="refresh" class="link">Refresh</button>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="page-post" hidden>
+    <form id="form" novalidate>
+      <div class="segmented" role="group" aria-label="Point to place on the map">
+        <button type="button" data-point="start" aria-pressed="true">Set start</button>
+        <button type="button" data-point="end" aria-pressed="false">Set end</button>
+      </div>
+      <div class="map-wrap">
+        <div id="post-map" class="map"></div>
+        <button type="button" class="locate" data-map="post">My location</button>
+      </div>
+      <p class="hint" id="map-hint" aria-live="polite">Tap the map where you want to be picked up, or type the address below.</p>
+      <button type="button" class="primary" id="confirm-pin" hidden>Use this pin</button>
+
+      <div class="address">
+        <label for="startLabel">Start address</label>
+        <div class="find-row">
+          <input id="startLabel" name="startLabel" maxlength="200" placeholder="400 Broad St, Seattle" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="secondary" data-find="start">Find</button>
+        </div>
+        <div class="results" data-results="start" aria-live="polite"></div>
+      </div>
+      <div class="address">
+        <label for="endLabel">End address</label>
+        <div class="find-row">
+          <input id="endLabel" name="endLabel" maxlength="200" placeholder="17801 International Blvd" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="secondary" data-find="end">Find</button>
+        </div>
+        <div class="results" data-results="end" aria-live="polite"></div>
+      </div>
+      <p class="hint">Drivers see these addresses and the exact pins.</p>
+
+      <fieldset>
+        <legend>When</legend>
+        <div class="choices">
+          <label><input type="radio" name="when" value="now" checked><span>Now</span></label>
+          <label><input type="radio" name="when" value="later"><span>Later</span></label>
+        </div>
+        <input type="datetime-local" name="leavesAt" aria-label="Date and time" hidden>
+      </fieldset>
+
+      <label>Your offer
+        <span class="money"><span aria-hidden="true">$</span><input name="offer" inputmode="numeric" maxlength="4" placeholder="25" autocomplete="off"></span>
+      </label>
+      <label>First name
+        <input name="name" maxlength="30" autocomplete="given-name">
+      </label>
+
+      <fieldset>
+        <legend>Drivers contact you on</legend>
+        <div class="choices">
+          <label><input type="radio" name="contactApp" value="whatsapp" checked><span>WhatsApp</span></label>
+          <label><input type="radio" name="contactApp" value="signal"><span>Signal</span></label>
+          <label><input type="radio" name="contactApp" value="telegram"><span>Telegram</span></label>
+          <label><input type="radio" name="contactApp" value="sms"><span>Text</span></label>
+        </div>
+      </fieldset>
+      <label><span id="handle-label">Phone number</span>
+        <input name="contactHandle" maxlength="40" inputmode="tel" autocomplete="tel">
+      </label>
+
+      <p class="error" id="form-error" role="alert"></p>
+      <button class="primary" type="submit">Post trip</button>
+    </form>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="/config.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

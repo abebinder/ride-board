@@ -1,0 +1,234 @@
+// Ride Board: serves the pages, four trip actions (post, list, get contact, remove) and address lookup.
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const crypto = require('node:crypto');
+const { DatabaseSync } = require('node:sqlite');
+
+const PORT = Number(process.env.PORT) || 3000;
+const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data', 'rides.db');
+const HOUR = 3600_000;
+
+// Map services. Change these settings to switch provider without touching the code.
+const GEOCODER_URL = process.env.GEOCODER_URL || 'https://nominatim.openstreetmap.org';
+const PAGE_CONFIG = {
+  tileUrl: process.env.TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution: process.env.MAP_ATTRIBUTION ||
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+};
+
+fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
+const db = new DatabaseSync(DB_FILE);
+db.exec(`CREATE TABLE IF NOT EXISTS trips (
+  id TEXT PRIMARY KEY,
+  start_lat REAL, start_lng REAL, start_label TEXT,
+  end_lat REAL, end_lng REAL, end_label TEXT,
+  leaves_now INTEGER, leaves_at INTEGER, expires_at INTEGER,
+  offer INTEGER, name TEXT,
+  contact_app TEXT, contact_handle TEXT,
+  code_hash TEXT
+)`);
+
+const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const fail = (status, message) => Object.assign(new Error(message), { status });
+
+function text(value, field, max) {
+  const s = typeof value === 'string' ? value.trim() : '';
+  if (!s) throw fail(400, `Add ${field}.`);
+  if (s.length > max) throw fail(400, `Shorten ${field} to ${max} characters.`);
+  return s;
+}
+
+function point(p, field) {
+  const ok = p && Number.isFinite(p.lat) && Number.isFinite(p.lng) &&
+    Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180;
+  if (!ok) throw fail(400, `Choose ${field} on the map.`);
+  return { lat: p.lat, lng: p.lng };
+}
+
+function contact(app, raw) {
+  const handle = text(raw, 'your contact details', 40);
+  if (app === 'telegram') {
+    const user = handle.replace(/^@/, '');
+    if (!/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(user)) throw fail(400, 'Enter a valid Telegram username.');
+    return user;
+  }
+  if (!['whatsapp', 'signal', 'sms'].includes(app)) throw fail(400, 'Choose how drivers should contact you.');
+  let digits = handle.replace(/\D/g, '');
+  if (!handle.startsWith('+') && digits.length === 10) digits = '1' + digits;
+  if (digits.length < 8 || digits.length > 15) {
+    throw fail(400, 'Enter a full phone number. Outside the US, start with + and the country code.');
+  }
+  return '+' + digits;
+}
+
+function postTrip(b) {
+  const now = Date.now();
+  const start = point(b.start, 'a start point');
+  const end = point(b.end, 'an end point');
+  const startLabel = text(b.startLabel, 'the start address', 200);
+  const endLabel = text(b.endLabel, 'the end address', 200);
+  const name = text(b.name, 'your first name', 30);
+  if (!Number.isInteger(b.offer) || b.offer < 1 || b.offer > 9999) {
+    throw fail(400, 'Enter an offer in whole dollars, from 1 to 9999.');
+  }
+  const leavesNow = b.leavesNow === true;
+  const leavesAt = leavesNow ? now : b.leavesAt;
+  if (!Number.isFinite(leavesAt) || leavesAt < now - 60_000) throw fail(400, 'Choose a time in the future.');
+  const handle = contact(b.contactApp, b.contactHandle);
+
+  const id = crypto.randomUUID();
+  const code = crypto.randomBytes(18).toString('base64url');
+  db.prepare('INSERT INTO trips VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(
+    id, start.lat, start.lng, startLabel, end.lat, end.lng, endLabel,
+    leavesNow ? 1 : 0, leavesAt, leavesNow ? now + HOUR : leavesAt,
+    b.offer, name, b.contactApp, handle, hash(code));
+  return { id, code };
+}
+
+function listTrips() {
+  return db.prepare('SELECT * FROM trips WHERE expires_at > ? ORDER BY leaves_at LIMIT 500').all(Date.now())
+    .map((t) => ({
+      id: t.id,
+      start: { lat: t.start_lat, lng: t.start_lng }, startLabel: t.start_label,
+      end: { lat: t.end_lat, lng: t.end_lng }, endLabel: t.end_label,
+      leavesNow: !!t.leaves_now, leavesAt: t.leaves_at,
+      offer: t.offer, name: t.name, contactApp: t.contact_app,
+    }));
+}
+
+function getContact(id) {
+  const t = db.prepare('SELECT contact_app, contact_handle FROM trips WHERE id = ? AND expires_at > ?').get(id, Date.now());
+  if (!t) throw fail(404, 'This trip is no longer posted.');
+  return { app: t.contact_app, handle: t.contact_handle };
+}
+
+function removeTrip(id, code) {
+  const r = db.prepare('DELETE FROM trips WHERE id = ? AND code_hash = ?').run(id, hash(String(code || '')));
+  if (!r.changes) throw fail(404, 'This trip is already gone, or it was posted from another device.');
+  return { removed: true };
+}
+
+// ---------- Address lookup ----------
+// Nominatim usage policy: https://operations.osmfoundation.org/policies/nominatim/
+// At most 1 request per second for the whole app, only when a person asks, identified, and cached.
+const LOOKUP_GAP = 1100;
+const MAX_WAITING = 5;
+const MAX_CACHED = 1000;
+const lookupCache = new Map();
+let lookupQueue = Promise.resolve();
+let waiting = 0;
+let lastLookup = 0;
+
+function askGeocoder(route, params) {
+  const url = `${GEOCODER_URL}/${route}?${new URLSearchParams({ format: 'jsonv2', addressdetails: 1, ...params })}`;
+  if (lookupCache.has(url)) return lookupCache.get(url);
+  if (waiting >= MAX_WAITING) throw fail(503, 'Address lookup is busy. Try again in a few seconds.');
+  waiting++;
+  const result = lookupQueue.then(async () => {
+    await new Promise((r) => setTimeout(r, Math.max(0, lastLookup + LOOKUP_GAP - Date.now())));
+    lastLookup = Date.now();
+    try {
+      const res = await fetch(url, {
+        headers: { 'User-Agent': 'RideBoard/0.1 (prototype)', 'Accept-Language': 'en' },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      console.error('Address lookup failed:', err.message);
+      throw fail(502, 'Address lookup is not working right now. Place the pin and type the address yourself.');
+    }
+  }).finally(() => { waiting--; });
+  lookupQueue = result.catch(() => {});
+  lookupCache.set(url, result);
+  result.catch(() => lookupCache.delete(url));
+  if (lookupCache.size > MAX_CACHED) lookupCache.delete(lookupCache.keys().next().value);
+  return result;
+}
+
+function formatPlace(p) {
+  const a = p.address || {};
+  const street = [a.house_number, a.road].filter(Boolean).join(' ');
+  const city = a.city || a.town || a.village || a.hamlet || a.municipality || a.county;
+  const region = [a.state, a.postcode].filter(Boolean).join(' ');
+  const parts = [p.name, street, city, region].filter(Boolean);
+  const address = [...new Set(parts)].filter((x) => !(x === a.road && street !== a.road)).join(', ');
+  return { address: address || p.display_name, lat: Number(p.lat), lng: Number(p.lon) };
+}
+
+async function lookup(b) {
+  if (b.query === undefined) {
+    const { lat, lng } = point(b, 'a point');
+    const place = await askGeocoder('reverse', { lat: lat.toFixed(5), lon: lng.toFixed(5), zoom: 18 });
+    return place.error ? [] : [formatPlace(place)];
+  }
+  const params = { q: text(b.query, 'an address', 200), limit: 5 };
+  // Prefer results near the part of the map on screen.
+  if (Array.isArray(b.near) && b.near.length === 4 && b.near.every(Number.isFinite)) {
+    const [west, north, east, south] = b.near;
+    const down = (n) => (Math.floor(n * 10 - 0.5) / 10).toFixed(1);
+    const up = (n) => (Math.ceil(n * 10 + 0.5) / 10).toFixed(1);
+    params.viewbox = [down(west), up(north), up(east), down(south)].join(',');
+  }
+  const seen = new Set();
+  return (await askGeocoder('search', params)).map(formatPlace)
+    .filter((p) => !seen.has(p.address) && seen.add(p.address));
+}
+
+async function readBody(req) {
+  let raw = '';
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > 10_000) throw fail(413, 'That post is too large.');
+  }
+  let body;
+  try { body = JSON.parse(raw); } catch { /* handled below */ }
+  if (!body || typeof body !== 'object') throw fail(400, 'That request could not be read.');
+  return body;
+}
+
+const FILES = {
+  '/': ['index.html', 'text/html'],
+  '/app.js': ['app.js', 'text/javascript'],
+  '/style.css': ['style.css', 'text/css'],
+};
+
+async function handle(req, res) {
+  const { pathname } = new URL(req.url, 'http://localhost');
+  const send = (status, data) => {
+    res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(data));
+  };
+  try {
+    if (req.method === 'GET' && FILES[pathname]) {
+      const [file, type] = FILES[pathname];
+      res.writeHead(200, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(__dirname, 'public', file)));
+    }
+    if (pathname === '/config.js' && req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(`window.CONFIG = ${JSON.stringify(PAGE_CONFIG)};`);
+    }
+    if (pathname === '/api/lookup' && req.method === 'POST') return send(200, await lookup(await readBody(req)));
+    if (pathname === '/api/trips' && req.method === 'GET') return send(200, listTrips());
+    if (pathname === '/api/trips' && req.method === 'POST') return send(201, postTrip(await readBody(req)));
+    const m = pathname.match(/^\/api\/trips\/([\w-]+)(\/contact)?$/);
+    if (m && m[2] && req.method === 'GET') return send(200, getContact(m[1]));
+    if (m && !m[2] && req.method === 'DELETE') return send(200, removeTrip(m[1], req.headers['x-edit-code']));
+    throw fail(404, 'Not found.');
+  } catch (err) {
+    if (!err.status) console.error(err);
+    send(err.status || 500, { error: err.status ? err.message : 'Something went wrong. Try again.' });
+  }
+}
+
+http.createServer(handle).listen(PORT, '0.0.0.0', () => {
+  console.log(`Ride Board on this computer: http://localhost:${PORT}`);
+  for (const list of Object.values(os.networkInterfaces())) {
+    for (const a of list) {
+      if (a.family === 'IPv4' && !a.internal) console.log(`On a phone, same Wi-Fi:     http://${a.address}:${PORT}`);
+    }
+  }
+});
