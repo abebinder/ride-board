@@ -510,3 +510,10 @@ function showPage() {
 addEventListener('hashchange', showPage);
 $('#refresh').onclick = showDrive;
 showPage();
+
+if (CONFIG.contactEmail) {
+  const link = $('#contact-us a');
+  link.textContent = CONFIG.contactEmail;
+  link.href = `mailto:${CONFIG.contactEmail}`;
+  $('#contact-us').hidden = false;
+}

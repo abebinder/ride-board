@@ -17,6 +17,10 @@ Open http://localhost:3000, or the "same Wi-Fi" address it prints on a phone. Us
 
 The server deletes trips one hour after posting. To change that, for example while testing, set `TRIP_MINUTES` before `npm start`.
 
+## Contact address
+
+Set `CONTACT_EMAIL` before `npm start` to show an address under **How this works**. It's public, so don't use a personal one. Without it, no address is shown.
+
 ## Limits per visitor
 
 Each hour, a visitor can post 10 trips, open 60 contacts and look up 60 addresses. The numbers are in `LIMITS` in `server.js`.

@@ -18,6 +18,7 @@ const PAGE_CONFIG = {
   tileUrl: process.env.TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   attribution: process.env.MAP_ATTRIBUTION ||
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+  contactEmail: process.env.CONTACT_EMAIL || '', // public: shown under "How this works"
 };
 
 fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
