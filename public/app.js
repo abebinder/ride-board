@@ -65,12 +65,12 @@ function tripCard(t) {
     el('div', { className: 'top' },
       el('div', { className: 'route' }, t.startLabel, el('small', { textContent: 'to' }), t.endLabel),
       el('div', { className: 'price-tag', textContent: '$' + t.offer })),
-    el('p', { className: 'meta', textContent: `${t.name} · about ${Math.max(1, Math.round(miles(t)))} mi straight line` }));
+    el('p', { className: 'meta', textContent: `${t.name} · ${miles(t) < 1 ? 'under 1' : 'about ' + Math.round(miles(t))} mi straight line` }));
 }
 
-function drawRoute(layer, t) {
+function drawPins(layer, t) {
   layer.clearLayers();
-  L.polyline([t.start, t.end], { color: '#14211c', weight: 3, dashArray: '6 6' }).addTo(layer);
+  L.marker(t.start, { icon: pin('A', 'start'), title: 'Start' }).addTo(layer);
   L.marker(t.end, { icon: pin('B', 'end'), title: 'End' }).addTo(layer);
 }
 
@@ -87,9 +87,10 @@ const run = (button, error, fn) => async () => {
 };
 
 // ---------- I'm driving ----------
-let markers;
-let routeLine;
-let selected = null;
+let markers; // a price for each trip, shown with the list
+let detailPins; // start and end of the open trip
+let detailId = null; // from the address: #drive is the list, #drive/<id> is one trip
+let listView = null; // where the list was, to return to after closing a trip
 
 async function showDrive() {
   let problem;
@@ -102,11 +103,13 @@ async function showDrive() {
   if (!maps.drive) {
     maps.drive = makeMap('drive-map');
     markers = L.layerGroup().addTo(maps.drive);
-    routeLine = L.layerGroup().addTo(maps.drive);
+    detailPins = L.layerGroup().addTo(maps.drive);
     maps.drive.on('moveend', showNearby);
   }
   maps.drive.invalidateSize();
   if (problem) {
+    $('#drive-list').hidden = false;
+    $('#drive-detail').hidden = true;
     $('#count').textContent = "Couldn't load trips";
     $('#list').replaceChildren(el('p', { className: 'empty', textContent: problem.message }));
     return;
@@ -114,52 +117,71 @@ async function showDrive() {
   markers.clearLayers();
   for (const t of trips) {
     L.marker(t.start, { icon: pin('$' + t.offer, 'price'), title: t.startLabel + ' to ' + t.endLabel })
-      .on('click', () => {
-        select(t);
-        document.getElementById('trip-' + t.id)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }).addTo(markers);
+      .on('click', () => { location.hash = 'drive/' + t.id; }).addTo(markers);
   }
-  // Trips may have been edited, so draw everything again.
-  $('#list').replaceChildren();
-  routeLine.clearLayers();
-  const still = trips.find((t) => t.id === selected);
-  selected = null;
-  if (still) select(still);
+  renderDrive();
+}
+
+// Shows the list, or one trip's details in its place.
+function renderDrive() {
+  const map = maps.drive;
+  if (!map || $('#drive-open').hidden) return;
+  const t = detailId && trips.find((x) => x.id === detailId);
+  const scroll = scrollY;
+  $('#drive-list').hidden = !!t;
+  $('#drive-detail').hidden = !t;
+  $('#drive-notice').hidden = !detailId || !!t;
+  detailPins.clearLayers();
+  if (t) {
+    listView ??= { center: map.getCenter(), zoom: map.getZoom(), scroll };
+    markers.remove();
+    drawPins(detailPins, t);
+    map.fitBounds([t.start, t.end], { padding: [45, 45], maxZoom: 16, animate: false });
+    $('#drive-detail').replaceChildren(...tripDetail(t));
+    scrollTo(0, 0);
+    return;
+  }
+  markers.addTo(map);
+  if (listView) map.setView(listView.center, listView.zoom, { animate: false });
   showNearby();
+  if (listView) scrollTo(0, listView.scroll);
+  listView = null;
 }
 
 // "Nearby" is whatever part of the map the driver is looking at.
 function showNearby() {
+  if (!$('#drive-detail').hidden) return;
   const bounds = maps.drive.getBounds();
   const shown = trips.filter((t) => bounds.contains(t.start));
-  // Keep existing cards so an open contact panel survives moving the map.
-  const cards = shown.map((t) => document.getElementById('trip-' + t.id) || driverCard(t));
   $('#count').textContent = shown.length === 1 ? '1 trip here' : `${shown.length} trips here`;
-  $('#list').replaceChildren(...(cards.length ? cards
+  $('#list').replaceChildren(...(shown.length ? shown.map(listCard)
     : [el('p', { className: 'empty', textContent: 'No trips start in this area. Move the map or zoom out to see more.' })]));
 }
 
-function select(t) {
-  selected = t.id;
-  document.querySelectorAll('#list .trip').forEach((c) => c.classList.toggle('selected', c.id === 'trip-' + t.id));
-  drawRoute(routeLine, t);
+function listCard(t) {
+  const c = tripCard(t);
+  c.append(el('a', { className: 'secondary', href: '#drive/' + t.id, textContent: 'Show details' }));
+  return c;
 }
 
-function driverCard(t) {
+function tripDetail(t) {
   const c = tripCard(t);
-  c.id = 'trip-' + t.id;
-  c.classList.toggle('selected', selected === t.id);
+  $('.meta', c).after(el('p', { className: 'meta', textContent: `Prefers ${t.contactApp === 'sms' ? 'text message' : APPS[t.contactApp]}` }));
   const error = errorLine();
-  const route = el('button', { type: 'button', className: 'secondary', textContent: 'Show route' });
-  route.onclick = () => { select(t); maps.drive.fitBounds([t.start, t.end], { padding: [45, 45] }); scrollTo({ top: 0, behavior: 'smooth' }); };
+  // The number is only fetched when the driver asks for it.
   const contact = el('button', { type: 'button', className: 'primary', textContent: `Contact ${t.name}` });
   contact.onclick = run(contact, error, async () => {
     const info = await api('GET', `/trips/${t.id}/contact`);
     contact.remove();
     c.append(contactPanel(t, info));
   });
-  c.append(el('div', { className: 'actions' }, route, contact), error);
-  return c;
+  const point = (p) => `${p.lat},${p.lng}`;
+  const google = el('a', {
+    className: 'secondary', target: '_blank', rel: 'noopener noreferrer', textContent: 'Open in Google Maps',
+    href: 'https://www.google.com/maps/dir/?' + new URLSearchParams({ api: 1, origin: point(t.start), destination: point(t.end), travelmode: 'driving' }),
+  });
+  c.append(el('div', { className: 'actions' }, contact, google), error);
+  return [el('a', { className: 'back', href: '#drive', textContent: '\u2190 Back to trips' }), c];
 }
 
 function contactPanel(t, { app, handle }) {
@@ -202,7 +224,7 @@ function copyButton(label, value) {
 
 // ---------- I need a ride ----------
 let editing = null; // the trip being edited, if any
-let mineRoute;
+let minePins;
 
 function showOnly(id) {
   for (const x of ['ride-status', 'my-trip', 'form']) $('#' + x).hidden = x !== id;
@@ -229,11 +251,10 @@ function showMyTrip(t) {
   $('#my-trip-hint').textContent = `Drivers can see it now. They'll contact you by ${t.contactApp === 'sms' ? 'text message' : APPS[t.contactApp]}.`;
   if (!maps.mine) {
     maps.mine = makeMap('mine-map');
-    mineRoute = L.layerGroup().addTo(maps.mine);
+    minePins = L.layerGroup().addTo(maps.mine);
   }
   maps.mine.invalidateSize();
-  drawRoute(mineRoute, t);
-  L.marker(t.start, { icon: pin('A', 'start'), title: 'Start' }).addTo(mineRoute);
+  drawPins(minePins, t);
   maps.mine.fitBounds([t.start, t.end], { padding: [45, 45], maxZoom: 16, animate: false });
 
   const error = errorLine();
@@ -459,9 +480,10 @@ form.addEventListener('submit', async (e) => {
 let current;
 function showPage() {
   // First visit opens on the passenger tab. After that, the last tab used.
-  const asked = location.hash.slice(1);
+  const [asked, id] = location.hash.slice(1).split('/');
   const page = ['ride', 'drive'].includes(asked) ? asked : localStorage.getItem('lastTab') === 'drive' ? 'drive' : 'ride';
-  if (page === current) return;
+  detailId = (page === 'drive' && id) || null;
+  if (page === current) { if (page === 'drive') renderDrive(); return; }
   current = page;
   localStorage.setItem('lastTab', page);
   for (const id of ['ride', 'drive']) $('#page-' + id).hidden = id !== page;

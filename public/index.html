@@ -98,11 +98,15 @@
         <div id="drive-map" class="map"></div>
         <button type="button" class="locate" data-map="drive">My location</button>
       </div>
-      <div class="list-head">
-        <h2 id="count" aria-live="polite">Loading trips</h2>
-        <button type="button" id="refresh" class="link">Refresh</button>
+      <div id="drive-list">
+        <p class="notice" id="drive-notice" role="status" hidden>That trip is no longer posted.</p>
+        <div class="list-head">
+          <h2 id="count" aria-live="polite">Loading trips</h2>
+          <button type="button" id="refresh" class="link">Refresh</button>
+        </div>
+        <div id="list"></div>
       </div>
-      <div id="list"></div>
+      <div id="drive-detail" hidden></div>
     </div>
   </section>
 </main>
