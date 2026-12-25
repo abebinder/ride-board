@@ -60,12 +60,14 @@ const myTrip = () => { const codes = mine.all(); return trips.find((t) => codes[
 
 const miles = (t) => L.latLng(t.start).distanceTo(t.end) / 1609.34;
 
-function tripCard(t) {
+const distance = (t) => (miles(t) < 1 ? 'under 1 mi' : `about ${Math.round(miles(t))} mi`);
+
+function tripCard(t, meta = `${t.name} · ${distance(t)}`) {
   return el('article', { className: 'trip' },
     el('div', { className: 'top' },
       el('div', { className: 'route' }, t.startLabel, el('small', { textContent: 'to' }), t.endLabel),
       el('div', { className: 'price-tag', textContent: '$' + t.offer })),
-    el('p', { className: 'meta', textContent: `${t.name} · ${miles(t) < 1 ? 'under 1' : 'about ' + Math.round(miles(t))} mi straight line` }));
+    el('p', { className: 'meta', textContent: meta }));
 }
 
 function drawPins(layer, t) {
@@ -158,8 +160,9 @@ function showNearby() {
     : [el('p', { className: 'empty', textContent: 'No trips start in this area. Move the map or zoom out to see more.' })]));
 }
 
+// The list leaves out the passenger's name. It's in the details.
 function listCard(t) {
-  const c = tripCard(t);
+  const c = tripCard(t, distance(t));
   c.append(el('a', { className: 'secondary', href: '#drive/' + t.id, textContent: 'Show details' }));
   return c;
 }

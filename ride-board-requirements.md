@@ -34,7 +34,7 @@ The app has two tabs: **I need a ride** for passengers and **I'm driving** for d
 
 ### Driver
 - Sees posted trips nearby. The driver tab is closed to anyone who has a trip posted, until they remove it.
-- Opens a trip to see its details, with links to contact the passenger and to see the route in Google Maps. Contact details stay hidden until the driver asks for them.
+- Opens a trip to see its details, with links to contact the passenger and to see the route in Google Maps. The passenger's name shows only in the details, and contact details stay hidden until the driver asks for them.
 - Contacts the passenger on the passenger's chosen app and arranges any deal they like.
 
 ### Happens outside the app
