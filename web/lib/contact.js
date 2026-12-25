@@ -22,8 +22,6 @@ export function contactLink({ app, handle }, message) {
   }[app];
 }
 
-export function googleMapsLink({ start, end }) {
-  const point = (p) => `${p.lat},${p.lng}`;
-  return 'https://www.google.com/maps/dir/?' +
-    new URLSearchParams({ api: 1, origin: point(start), destination: point(end), travelmode: 'driving' });
-}
+// Uses the addresses, not the pins, so Google shows the same places the driver just read.
+export const googleMapsLink = (trip) => 'https://www.google.com/maps/dir/?' +
+  new URLSearchParams({ api: 1, origin: trip.startLabel, destination: trip.endLabel, travelmode: 'driving' });
