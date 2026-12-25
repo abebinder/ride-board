@@ -10,8 +10,13 @@ Needs Node 22.13 or newer.
 Open http://localhost:3000, or the "same Wi-Fi" address it prints on a phone. Use made-up trips and your own contact details only.
 
 - `server.js`: the pages, address lookup, plus post, list, get contact, edit and remove
-- `public/`: the website
+- `web/`: the website, in Svelte. `web/lib/` holds the logic that isn't tied to a screen
+- `dist/`: the website as sent to phones. `npm start` builds it from `web/`, so don't edit it
 - `data/rides.db`: saved trips (delete it while the server is stopped to start fresh)
+
+## Changing the website
+
+Keep `npm start` running, run `npm run dev` in a second terminal, and open the address it prints. Your edits show up as you save. For the normal address, restart `npm start` or run `npm run build`.
 
 ## How long trips last
 

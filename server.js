@@ -245,17 +245,16 @@ async function readBody(req) {
   return body;
 }
 
-const page = (file) => path.join(__dirname, 'public', file);
-const NO_CACHE = 'no-cache';
-const ONE_DAY = 'public, max-age=86400';
-const FILES = {
-  '/': [page('index.html'), 'text/html', NO_CACHE],
-  '/app.js': [page('app.js'), 'text/javascript', NO_CACHE],
-  '/style.css': [page('style.css'), 'text/css', NO_CACHE],
-  // The map library, installed by npm.
-  '/leaflet.js': [require.resolve('leaflet/dist/leaflet.js'), 'text/javascript', ONE_DAY],
-  '/leaflet.css': [require.resolve('leaflet/dist/leaflet.css'), 'text/css', ONE_DAY],
-};
+// The website, built from web/ into dist/ by `npm run build`.
+const DIST = path.join(__dirname, 'dist');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
+
+// Returns the built file for an address, or null. Only the page itself and plain names in assets/ are allowed.
+function builtFile(pathname) {
+  if (pathname !== '/' && !/^\/assets\/[\w-]+(\.[\w-]+)+$/.test(pathname)) return null;
+  const file = path.join(DIST, pathname === '/' ? 'index.html' : pathname);
+  return fs.existsSync(file) ? file : null;
+}
 
 async function handle(req, res) {
   const pathname = req.url.split('?')[0];
@@ -264,9 +263,11 @@ async function handle(req, res) {
     res.end(JSON.stringify(data));
   };
   try {
-    if (req.method === 'GET' && FILES[pathname]) {
-      const [file, type, cache] = FILES[pathname];
-      res.writeHead(200, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': cache });
+    const file = req.method === 'GET' && builtFile(pathname);
+    if (file) {
+      // Asset names change whenever their content does, so phones can keep them.
+      const cache = pathname === '/' ? 'no-cache' : 'public, max-age=31536000, immutable';
+      res.writeHead(200, { 'Content-Type': `${TYPES[path.extname(file)]}; charset=utf-8`, 'Cache-Control': cache });
       return res.end(fs.readFileSync(file));
     }
     if (pathname === '/config.js' && req.method === 'GET') {

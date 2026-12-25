@@ -7,9 +7,17 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning server.js"
+    "build": "vite build",
+    "prestart": "npm run build",
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "vite"
   },
   "dependencies": {
     "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "svelte": "^5.63.0",
+    "vite": "^8.4.6"
   }
 }
