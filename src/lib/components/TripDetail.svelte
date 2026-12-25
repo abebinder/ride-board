@@ -1,6 +1,6 @@
 <script>
-  import { APPS, contactLink, googleMapsLink, messageFor } from './lib/contact.js';
-  import { distance, fetchContact } from './lib/trips.js';
+  import { APPS, contactLink, googleMapsLink, messageFor } from '#lib/contact.js';
+  import { distance, fetchContact } from '#lib/trips.js';
   import CopyButton from './CopyButton.svelte';
   import TripCard from './TripCard.svelte';
 
@@ -22,7 +22,8 @@
   }
 </script>
 
-<a class="back" href="#drive">← Back to trips</a>
+<!-- No reset: DriveTab scrolls back to where the driver was in the list. -->
+<a class="back" href="/drive" data-sveltekit-reset="false">← Back to trips</a>
 <TripCard {trip} meta="{trip.name} · {distance(trip)}">
   <p class="meta">Prefers {APPS[trip.contactApp].name}</p>
   <div class="actions">

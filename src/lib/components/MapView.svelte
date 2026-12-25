@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { makeMap } from './lib/map.js';
+  import { makeMap } from '#lib/map.js';
 
   // `map` is the Leaflet map, for the parent to draw on.
   let { map = $bindable(), locate = false } = $props();

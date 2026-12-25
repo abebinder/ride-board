@@ -1,7 +1,7 @@
 <script>
-  import { APPS } from './lib/contact.js';
-  import { fitTrip, tripMarkers } from './lib/map.js';
-  import { distance, fetchContact, removeTrip } from './lib/trips.js';
+  import { APPS } from '#lib/contact.js';
+  import { fitTrip, tripMarkers } from '#lib/map.js';
+  import { distance, fetchContact, removeTrip } from '#lib/trips.js';
   import MapView from './MapView.svelte';
   import TripCard from './TripCard.svelte';
 

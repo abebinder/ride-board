@@ -1,7 +1,8 @@
 <script>
   import { tick, untrack } from 'svelte';
-  import { fitTrip, priceMarkers, tripMarkers } from './lib/map.js';
-  import { distance, fetchTrips, findMine } from './lib/trips.js';
+  import { goto } from '$app/navigation';
+  import { fitTrip, priceMarkers, tripMarkers } from '#lib/map.js';
+  import { distance, fetchTrips, findMine } from '#lib/trips.js';
   import MapView from './MapView.svelte';
   import TripCard from './TripCard.svelte';
   import TripDetail from './TripDetail.svelte';
@@ -35,7 +36,7 @@
   // Prices on the map with the list, or A and B for the open trip.
   $effect(() => {
     if (!map) return;
-    const markers = open ? tripMarkers(open) : priceMarkers(trips, (t) => { location.hash = 'drive/' + t.id; });
+    const markers = open ? tripMarkers(open) : priceMarkers(trips, (t) => goto('/drive/' + t.id));
     markers.addTo(map);
     return () => markers.remove();
   });
@@ -64,7 +65,7 @@
   <div id="drive-blocked">
     <h2>You have a trip posted</h2>
     <p class="hint">This tab is for drivers. To look for passengers, remove your trip first.</p>
-    <a class="primary" href="#ride">Go to my trip</a>
+    <a class="primary" href="/ride">Go to my trip</a>
   </div>
 {:else}
   <MapView bind:map locate />
@@ -88,7 +89,7 @@
       <!-- The list leaves out the passenger's name. It's in the details. -->
       {#each nearby as trip (trip.id)}
         <TripCard {trip} meta={distance(trip)}>
-          <a class="secondary" href="#drive/{trip.id}">Show details</a>
+          <a class="secondary" href="/drive/{trip.id}">Show details</a>
         </TripCard>
       {:else}
         <p class="empty">No trips start in this area. Move the map or zoom out to see more.</p>

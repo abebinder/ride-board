@@ -1,6 +1,6 @@
 <script>
   import { untrack } from 'svelte';
-  import { fetchTrips, findMine, hasPosted } from './lib/trips.js';
+  import { fetchTrips, findMine, hasPosted } from '#lib/trips.js';
   import MyTrip from './MyTrip.svelte';
   import TripForm from './TripForm.svelte';
 

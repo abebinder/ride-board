@@ -1,8 +1,8 @@
 <script>
-  import { api } from './lib/api.js';
-  import { APPS } from './lib/contact.js';
-  import { exact, fitTrip, stopMarker } from './lib/map.js';
-  import { postTrip, saveTrip } from './lib/trips.js';
+  import { api } from '#lib/api.js';
+  import { APPS } from '#lib/contact.js';
+  import { exact, fitTrip, stopMarker } from '#lib/map.js';
+  import { postTrip, saveTrip } from '#lib/trips.js';
   import AddressField from './AddressField.svelte';
   import MapView from './MapView.svelte';
 

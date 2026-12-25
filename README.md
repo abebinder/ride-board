@@ -2,7 +2,7 @@
 
 A free community bulletin board for rides, like Craigslist with a map. Passengers post where they're going and what they'd pay, and drivers contact them directly.
 
-Needs Node 22.13 or newer.
+Needs Node 22.17 or newer.
 
     npm install
     npm start

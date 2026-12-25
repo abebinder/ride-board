@@ -1,5 +1,5 @@
 <script>
-  const { contactEmail } = window.CONFIG;
+  import { CONTACT_EMAIL } from '$app/env/public';
 </script>
 
 <footer>
@@ -13,8 +13,8 @@
       <li>Posts are deleted after an hour, or sooner if you remove them.</li>
       <li>You must be 18 or older to use Ride Board.</li>
     </ul>
-    {#if contactEmail}
-      <p>Questions, or a post that should come down? Email <a href="mailto:{contactEmail}">{contactEmail}</a>.</p>
+    {#if CONTACT_EMAIL}
+      <p>Questions, or a post that should come down? Email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
     {/if}
   </details>
 </footer>

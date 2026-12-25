@@ -1,11 +1,11 @@
 import L from 'leaflet';
+import { MAP_ATTRIBUTION, TILE_URL } from '$app/env/public';
 
 const HOME = [47.61, -122.33]; // Seattle, used until the phone shares a location
-const { tileUrl, attribution } = window.CONFIG;
 
 export function makeMap(node) {
   const map = L.map(node).setView(HOME, 11);
-  L.tileLayer(tileUrl, { maxZoom: 18, attribution }).addTo(map);
+  L.tileLayer(TILE_URL, { maxZoom: 18, attribution: MAP_ATTRIBUTION }).addTo(map);
   return map;
 }
 

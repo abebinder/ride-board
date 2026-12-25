@@ -7,6 +7,6 @@ export async function api(method, url, body, headers = {}) {
     });
   } catch { throw new Error("Can't reach Ride Board. Check your connection and try again."); }
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error);
+  if (!res.ok) throw new Error(data.message);
   return data;
 }
