@@ -13,6 +13,10 @@ Open http://localhost:3000, or the "same Wi-Fi" address it prints on a phone. Us
 - `public/`: the website
 - `data/rides.db`: saved trips (delete it while the server is stopped to start fresh)
 
+## How long trips last
+
+The server deletes trips one hour after posting. To change that, for example while testing, set `TRIP_MINUTES` before `npm start`.
+
 ## Map services
 
 The map and address lookup use OpenStreetMap's free, donation-funded servers. Follow their [lookup policy](https://operations.osmfoundation.org/policies/nominatim/) and [tile policy](https://operations.osmfoundation.org/policies/tiles/).

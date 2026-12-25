@@ -228,6 +228,7 @@ function copyButton(label, value) {
 // ---------- I need a ride ----------
 let editing = null; // the trip being edited, if any
 let minePins;
+let expiryTimer;
 
 function showOnly(id) {
   for (const x of ['ride-status', 'my-trip', 'form']) $('#' + x).hidden = x !== id;
@@ -251,7 +252,13 @@ async function showRide() {
 
 function showMyTrip(t) {
   showOnly('my-trip');
-  $('#my-trip-hint').textContent = `Drivers can see it now. They'll contact you by ${t.contactApp === 'sms' ? 'text message' : APPS[t.contactApp]}.`;
+  const until = new Date(t.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('#my-trip-hint').textContent = `Drivers can see it until ${until}. They'll contact you by ${t.contactApp === 'sms' ? 'text message' : APPS[t.contactApp]}.`;
+  // Check again once the time is up, so an open page doesn't keep showing a deleted trip.
+  clearTimeout(expiryTimer);
+  expiryTimer = setTimeout(() => {
+    if (current === 'ride' && !editing) showRide();
+  }, Math.max(t.expiresAt - Date.now() + 1000, 15_000));
   if (!maps.mine) {
     maps.mine = makeMap('mine-map');
     minePins = L.layerGroup().addTo(maps.mine);

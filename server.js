@@ -9,6 +9,9 @@ const { DatabaseSync } = require('node:sqlite');
 const PORT = Number(process.env.PORT) || 3000;
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data', 'rides.db');
 
+// Trips are deleted this long after posting. Set TRIP_MINUTES to change it, for example while testing.
+const TRIP_LIFE = (Number(process.env.TRIP_MINUTES) || 60) * 60_000;
+
 // Map services. Change these settings to switch provider without touching the code.
 const GEOCODER_URL = process.env.GEOCODER_URL || 'https://nominatim.openstreetmap.org';
 const PAGE_CONFIG = {
@@ -25,8 +28,22 @@ db.exec(`CREATE TABLE IF NOT EXISTS trips (
   end_lat REAL, end_lng REAL, end_label TEXT,
   offer INTEGER, name TEXT,
   contact_app TEXT, contact_handle TEXT,
-  code_hash TEXT
+  code_hash TEXT,
+  posted_at INTEGER
 )`);
+db.exec('PRAGMA secure_delete = ON'); // overwrite deleted trips, so contact details don't linger in the file
+
+// Databases from before trips expired have no posting time. Start their clock now.
+if (!db.prepare('PRAGMA table_info(trips)').all().some((c) => c.name === 'posted_at')) {
+  db.exec('ALTER TABLE trips ADD COLUMN posted_at INTEGER');
+  db.prepare('UPDATE trips SET posted_at = ?').run(Date.now());
+}
+
+function deleteExpired() {
+  db.prepare('DELETE FROM trips WHERE posted_at <= ?').run(Date.now() - TRIP_LIFE);
+}
+deleteExpired();
+setInterval(deleteExpired, 60_000);
 
 const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -81,9 +98,9 @@ function postTrip(b) {
   const values = tripValues(b);
   const id = crypto.randomUUID();
   const code = crypto.randomBytes(18).toString('base64url');
-  const columns = ['id', ...TRIP_COLUMNS, 'code_hash'];
+  const columns = ['id', ...TRIP_COLUMNS, 'code_hash', 'posted_at'];
   db.prepare(`INSERT INTO trips (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`)
-    .run(id, ...values, hash(code));
+    .run(id, ...values, hash(code), Date.now());
   return { id, code };
 }
 
@@ -98,12 +115,14 @@ function editTrip(id, code, b) {
 }
 
 function listTrips() {
+  deleteExpired();
   return db.prepare('SELECT * FROM trips ORDER BY rowid DESC LIMIT 500').all()
     .map((t) => ({
       id: t.id,
       start: { lat: t.start_lat, lng: t.start_lng }, startLabel: t.start_label,
       end: { lat: t.end_lat, lng: t.end_lng }, endLabel: t.end_label,
       offer: t.offer, name: t.name, contactApp: t.contact_app,
+      expiresAt: t.posted_at + TRIP_LIFE,
     }));
 }
 
