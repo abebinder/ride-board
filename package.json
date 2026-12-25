@@ -10,7 +10,7 @@
     "build": "vite build",
     "prestart": "npm run build",
     "start": "node --disable-warning=ExperimentalWarning server.js",
-    "dev": "vite"
+    "dev": "node dev.mjs"
   },
   "dependencies": {
     "leaflet": "1.9.4"

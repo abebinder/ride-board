@@ -6,6 +6,6 @@ export default defineConfig({
   root: 'web',
   plugins: [svelte({ configFile: false })],
   build: { outDir: '../dist', emptyOutDir: true },
-  // `npm run dev` updates the page as you edit. Trips and settings still come from server.js.
-  server: { proxy: { '/api': 'http://localhost:3000', '/config.js': 'http://localhost:3000' } },
+  // During `npm run dev`, trips and settings come from the server that dev.mjs starts.
+  server: { proxy: { '/api': 'http://127.0.0.1:3001', '/config.js': 'http://127.0.0.1:3001' } },
 });
