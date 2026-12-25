@@ -2,10 +2,6 @@
 
 Last updated: December 24, 2026. Status: idea stage, building a minimal prototype.
 
-Each item is one of two kinds:
-- **Decided**: the owner said so. Don't change it without asking.
-- **Suggested**: proposed by Claude, not confirmed. Fine as a default, easy to change.
-
 ## 1. What it is
 
 Ride Board is a message board for trips. A passenger posts where they are going and what they would like to pay. Drivers who see the post contact the passenger directly. The two of them settle everything else between themselves.
@@ -16,7 +12,7 @@ The closest comparison is Craigslist, not Uber.
 
 The idea came from a Reddit thread: a rider and an Uber driver agreed to skip the app, paid through Venmo, and avoided a large share of Uber's fees. Ride Board makes that first introduction possible without a company taking a cut.
 
-## 3. Principles (decided)
+## 3. Principles
 
 1. **Connection only.** The app introduces people. It does not handle the deal.
 2. **Not for profit.** No commission or cut of any ride. Ads may be used to cover operating costs, nothing more.
@@ -26,34 +22,33 @@ The idea came from a Reddit thread: a rider and an Uber driver agreed to skip th
 
 ## 4. V1 requirements
 
-### Passenger (decided)
+### Passenger
 - Chooses how to be contacted, for example WhatsApp, and gives their handle or number.
 - Selects a start point and an end point on a map. The post shows the exact address of each.
 - States what they would like to pay, as a starting point for negotiation.
 - Publishes the trip where nearby drivers can see it. Every trip is for right now, so there is no date or time to choose.
 - Takes the trip down when they no longer need it. Trips are never hidden or deleted automatically.
 
-### Driver (decided)
+### Driver
 - Sees posted trips nearby.
 - Contacts the passenger on the passenger's chosen app and arranges any deal they like.
 
-### Happens outside the app (decided)
+### Happens outside the app
 - Messaging
 - Price negotiation and agreement
 - Payment
 
-### Not in the prototype (decided)
+### Not in the prototype
 - Accounts or login, for passengers or drivers
 - Reporting posts
 
-### Suggested details
+### Details
 - Passenger gives a first name.
 - Contact options: WhatsApp, Signal, Telegram, text message.
 - The driver's first message is prefilled and opens in the chosen app. Signal does not support prefilled text, so offer copy buttons.
 - A passenger can remove their own post using a secret code saved on their device.
-- Drivers see a reminder about permits and insurance before contacting someone.
 
-### Kept out to stay a board (suggested)
+### Kept out to stay a board
 Automatic matching, an "accept ride" button, in-app bidding, live driver tracking, and push alerts to nearby drivers. Each one makes the app look more like a rideshare service.
 
 ## 5. The prototype is done when
@@ -67,7 +62,7 @@ No login is needed for any step. Test only with made-up trips and the owner's ow
 
 ## 6. Server side
 
-### Data: one table, Trips (suggested)
+### Data: one table, Trips
 | Field | Notes |
 |---|---|
 | Start and end | Exact coordinates and address for each |
@@ -76,7 +71,7 @@ No login is needed for any step. Test only with made-up trips and the owner's ow
 | Contact app and handle | Never included in the list of trips |
 | Edit code | Stored hashed |
 
-### Actions (suggested)
+### Actions
 1. **Post** a trip and return its secret code
 2. **List** current trips, without contact details
 3. **Get contact** for one trip
@@ -84,7 +79,7 @@ No login is needed for any step. Test only with made-up trips and the owner's ow
 
 The browser should go through these actions only, never read the table directly. Keep keys out of the code and out of Git.
 
-A managed service such as Supabase would cover this without running a server (suggested).
+A managed service such as Supabase would cover this without running a server.
 
 ### On the phone, not the server
 Map display, choosing points, distance estimates, writing the message, opening the messaging app.
