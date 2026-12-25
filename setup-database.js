@@ -1,4 +1,4 @@
-// Creates the tables in the online database. Run it once: npm run setup-database
+// Creates the tables in the online database. Vercel runs this before each build, see "vercel-build" in package.json.
 import { neon } from '@neondatabase/serverless';
 import { SCHEMA } from './src/lib/server/schema.js';
 

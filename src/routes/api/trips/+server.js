@@ -8,6 +8,6 @@ export async function GET() {
 
 export async function POST(event) {
   const trip = checkTrip(await readBody(event.request)); // first, so mistakes in the form don't use up the limit
-  limit(event, 'post');
+  await limit(event, 'post');
   return Response.json(await postTrip(trip), { status: 201 });
 }

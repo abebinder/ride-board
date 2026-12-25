@@ -9,4 +9,9 @@ export const SCHEMA = [
     code_hash TEXT,
     posted_at TIMESTAMPTZ
   )`,
+  // How often each visitor did something in one hour.
+  `CREATE TABLE IF NOT EXISTS visits (
+    visitor TEXT, action TEXT, hour TIMESTAMPTZ, count INTEGER,
+    PRIMARY KEY (visitor, action, hour)
+  )`,
 ];

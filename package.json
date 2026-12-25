@@ -13,17 +13,17 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "vercel-build": "node setup-database.js && vite build",
     "prestart": "npm run build",
-    "start": "node --env-file-if-exists=.env build",
-    "setup-database": "node --env-file-if-exists=.env setup-database.js"
+    "start": "vite preview"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.4",
     "@neondatabase/serverless": "^1.2.2",
     "leaflet": "1.9.4"
   },
   "devDependencies": {
-    "@sveltejs/adapter-node": "^6.0.8",
+    "@electric-sql/pglite": "^0.6.4",
+    "@sveltejs/adapter-vercel": "^7.0.5",
     "@sveltejs/kit": "^3.7.0",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "svelte": "^5.63.0",

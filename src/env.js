@@ -19,6 +19,3 @@ export const variables = defineEnvVars({
 
   CONTACT_EMAIL: { public: true, schema: defaultTo('') }, // shown under "How this works"
 });
-
-// The Node server has settings of its own, like PORT. Behind a proxy, set ADDRESS_HEADER=x-forwarded-for so the
-// limits see each visitor's real address. Never set it without a proxy, because visitors could then fake theirs.

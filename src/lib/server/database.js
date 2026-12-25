@@ -8,6 +8,7 @@ let opened; // on first use, so building the app doesn't need a database
 
 async function open() {
   if (DATABASE_URL) return neon(DATABASE_URL).query;
+  if (process.env.VERCEL) throw new Error('Set DATABASE_URL in the Vercel project.');
   const { PGlite } = await import('@electric-sql/pglite');
   const db = new PGlite();
   for (const table of SCHEMA) await db.exec(table);
