@@ -14,9 +14,12 @@
     "dev": "vite dev",
     "build": "vite build",
     "prestart": "npm run build",
-    "start": "node --disable-warning=ExperimentalWarning build"
+    "start": "node --env-file-if-exists=.env build",
+    "setup-database": "node --env-file-if-exists=.env setup-database.js"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@neondatabase/serverless": "^1.2.2",
     "leaflet": "1.9.4"
   },
   "devDependencies": {

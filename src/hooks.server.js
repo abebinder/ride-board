@@ -4,8 +4,9 @@ import { deleteExpired } from '#lib/server/trips.js';
 
 // Runs once, when the server starts.
 export function init() {
-  deleteExpired();
-  setInterval(deleteExpired, 60_000).unref();
+  const cleanUp = () => deleteExpired().catch(console.error);
+  cleanUp();
+  setInterval(cleanUp, 60_000).unref();
   if (!dev) printAddresses();
 }
 

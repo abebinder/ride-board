@@ -4,7 +4,8 @@ const defaultTo = (fallback) => (value) => value || fallback;
 
 // Settings, with what's used when they aren't set. `public` ones are sent to the browser, so never put a secret there.
 export const variables = defineEnvVars({
-  DB_FILE: { schema: defaultTo('data/rides.db') },
+  // The Neon database. Empty means a temporary one on this computer, see src/lib/server/database.js.
+  DATABASE_URL: { schema: defaultTo('') },
   // Trips are deleted this long after posting. Shorten it while testing.
   TRIP_MINUTES: { schema: (value) => Number(value) || 60 },
 

@@ -1,0 +1,12 @@
+// The tables. Safe to run again: anything that's already there is left alone.
+export const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS trips (
+    id TEXT PRIMARY KEY,
+    start_lat DOUBLE PRECISION, start_lng DOUBLE PRECISION, start_label TEXT,
+    end_lat DOUBLE PRECISION, end_lng DOUBLE PRECISION, end_label TEXT,
+    offer INTEGER, name TEXT,
+    contact_app TEXT, contact_handle TEXT,
+    code_hash TEXT,
+    posted_at TIMESTAMPTZ
+  )`,
+];
