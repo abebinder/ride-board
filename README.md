@@ -1,6 +1,6 @@
 # Ride Board
 
-A mobile website for posting a trip and letting drivers contact the passenger directly.
+A free community bulletin board for rides, like Craigslist with a map. Passengers post where they're going and what they'd pay, and drivers contact them directly.
 
 Needs Node 22.13 or newer.
 
