@@ -8,7 +8,6 @@ const { DatabaseSync } = require('node:sqlite');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data', 'rides.db');
-const HOUR = 3600_000;
 
 // Map services. Change these settings to switch provider without touching the code.
 const GEOCODER_URL = process.env.GEOCODER_URL || 'https://nominatim.openstreetmap.org';
@@ -24,7 +23,6 @@ db.exec(`CREATE TABLE IF NOT EXISTS trips (
   id TEXT PRIMARY KEY,
   start_lat REAL, start_lng REAL, start_label TEXT,
   end_lat REAL, end_lng REAL, end_label TEXT,
-  expires_at INTEGER,
   offer INTEGER, name TEXT,
   contact_app TEXT, contact_handle TEXT,
   code_hash TEXT
@@ -78,15 +76,15 @@ function postTrip(b) {
   const code = crypto.randomBytes(18).toString('base64url');
   db.prepare(`INSERT INTO trips (
     id, start_lat, start_lng, start_label, end_lat, end_lng, end_label,
-    expires_at, offer, name, contact_app, contact_handle, code_hash
-  ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+    offer, name, contact_app, contact_handle, code_hash
+  ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(
     id, start.lat, start.lng, startLabel, end.lat, end.lng, endLabel,
-    Date.now() + HOUR, b.offer, name, b.contactApp, handle, hash(code));
+    b.offer, name, b.contactApp, handle, hash(code));
   return { id, code };
 }
 
 function listTrips() {
-  return db.prepare('SELECT * FROM trips WHERE expires_at > ? ORDER BY expires_at DESC LIMIT 500').all(Date.now())
+  return db.prepare('SELECT * FROM trips ORDER BY rowid DESC LIMIT 500').all()
     .map((t) => ({
       id: t.id,
       start: { lat: t.start_lat, lng: t.start_lng }, startLabel: t.start_label,
@@ -96,7 +94,7 @@ function listTrips() {
 }
 
 function getContact(id) {
-  const t = db.prepare('SELECT contact_app, contact_handle FROM trips WHERE id = ? AND expires_at > ?').get(id, Date.now());
+  const t = db.prepare('SELECT contact_app, contact_handle FROM trips WHERE id = ?').get(id);
   if (!t) throw fail(404, 'This trip is no longer posted.');
   return { app: t.contact_app, handle: t.contact_handle };
 }

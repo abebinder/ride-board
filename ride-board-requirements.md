@@ -31,6 +31,7 @@ The idea came from a Reddit thread: a rider and an Uber driver agreed to skip th
 - Selects a start point and an end point on a map. The post shows the exact address of each.
 - States what they would like to pay, as a starting point for negotiation.
 - Publishes the trip where nearby drivers can see it. Every trip is for right now, so there is no date or time to choose.
+- Takes the trip down when they no longer need it. Trips are never hidden or deleted automatically.
 
 ### Driver (decided)
 - Sees posted trips nearby.
@@ -49,7 +50,6 @@ The idea came from a Reddit thread: a rider and an Uber driver agreed to skip th
 - Passenger gives a first name.
 - Contact options: WhatsApp, Signal, Telegram, text message.
 - The driver's first message is prefilled and opens in the chosen app. Signal does not support prefilled text, so offer copy buttons.
-- Posts disappear from the list one hour after posting.
 - A passenger can remove their own post using a secret code saved on their device.
 - Drivers see a reminder about permits and insurance before contacting someone.
 
@@ -71,7 +71,6 @@ No login is needed for any step. Test only with made-up trips and the owner's ow
 | Field | Notes |
 |---|---|
 | Start and end | Exact coordinates and address for each |
-| Expiry time | One hour after posting, used to hide old trips |
 | Offer | Whole dollars |
 | First name | |
 | Contact app and handle | Never included in the list of trips |
