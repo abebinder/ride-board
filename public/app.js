@@ -1,5 +1,5 @@
 const $ = (s, root = document) => root.querySelector(s);
-const APPS = { whatsapp: 'WhatsApp', signal: 'Signal', telegram: 'Telegram', sms: 'Text message' };
+const APPS = { sms: 'text message', whatsapp: 'WhatsApp', email: 'email', telegram: 'Telegram' };
 const HOME = [47.61, -122.33]; // Seattle, used until the phone shares a location
 
 function el(tag, props = {}, ...children) {
@@ -171,7 +171,7 @@ function listCard(t) {
 
 function tripDetail(t) {
   const c = tripCard(t);
-  $('.meta', c).after(el('p', { className: 'meta', textContent: `Prefers ${t.contactApp === 'sms' ? 'text message' : APPS[t.contactApp]}` }));
+  $('.meta', c).after(el('p', { className: 'meta', textContent: `Prefers ${APPS[t.contactApp]}` }));
   const error = errorLine();
   // The number is only fetched when the driver asks for it.
   const contact = el('button', { type: 'button', className: 'primary', textContent: `Contact ${t.name}` });
@@ -196,14 +196,14 @@ function contactPanel(t, { app, handle }) {
   const link = {
     whatsapp: `https://wa.me/${handle.slice(1)}?text=${m}`,
     telegram: `https://t.me/${handle}?text=${m}`,
-    signal: `https://signal.me/#p/${handle}`,
     sms: `sms:${handle}?&body=${m}`,
+    email: `mailto:${handle}?subject=${encodeURIComponent('Your trip on Ride Board')}&body=${m}`,
   }[app];
   const shown = app === 'telegram' ? '@' + handle : handle;
-  const open = el('a', { className: 'primary', href: link, textContent: app === 'sms' ? 'Open text message' : `Open ${APPS[app]}` });
-  if (app !== 'sms') { open.target = '_blank'; open.rel = 'noopener'; }
+  const open = el('a', { className: 'primary', href: link, textContent: `Open ${APPS[app]}` });
+  if (link.startsWith('https:')) { open.target = '_blank'; open.rel = 'noopener'; }
   return el('div', { className: 'contact' },
-    el('p', {}, el('strong', { textContent: `${APPS[app]}: ${shown}` })),
+    el('p', {}, el('strong', { textContent: `${APPS[app][0].toUpperCase()}${APPS[app].slice(1)}: ${shown}` })),
     el('p', { textContent: message }),
     el('div', { className: 'actions' }, open, copyButton('Copy message', message), copyButton('Copy contact', shown)));
 }
@@ -255,7 +255,7 @@ async function showRide() {
 function showMyTrip(t) {
   showOnly('my-trip');
   const until = new Date(t.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  $('#my-trip-hint').textContent = `Drivers can see it until ${until}. They'll contact you by ${t.contactApp === 'sms' ? 'text message' : APPS[t.contactApp]}.`;
+  $('#my-trip-hint').textContent = `Drivers can see it until ${until}. They'll contact you by ${APPS[t.contactApp]}.`;
   // Check again once the time is up, so an open page doesn't keep showing a deleted trip.
   clearTimeout(expiryTimer);
   expiryTimer = setTimeout(() => {
@@ -450,10 +450,12 @@ const exact = (marker) => {
 };
 
 form.addEventListener('change', () => {
-  const telegram = form.contactApp.value === 'telegram';
-  $('#handle-label').textContent = telegram ? 'Telegram username' : 'Phone number';
-  form.contactHandle.inputMode = telegram ? 'text' : 'tel';
-  form.contactHandle.autocomplete = telegram ? 'off' : 'tel';
+  const [label, inputMode, autocomplete] = {
+    telegram: ['Telegram username', 'text', 'off'],
+    email: ['Email address', 'email', 'email'],
+  }[form.contactApp.value] || ['Phone number', 'tel', 'tel'];
+  $('#handle-label').textContent = label;
+  Object.assign(form.contactHandle, { inputMode, autocomplete });
 });
 
 form.addEventListener('submit', async (e) => {

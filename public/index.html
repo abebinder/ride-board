@@ -76,14 +76,14 @@
       <fieldset>
         <legend>Drivers contact you on</legend>
         <div class="choices">
-          <label><input type="radio" name="contactApp" value="whatsapp" checked><span>WhatsApp</span></label>
-          <label><input type="radio" name="contactApp" value="signal"><span>Signal</span></label>
+          <label><input type="radio" name="contactApp" value="sms" checked><span>Text</span></label>
+          <label><input type="radio" name="contactApp" value="whatsapp"><span>WhatsApp</span></label>
+          <label><input type="radio" name="contactApp" value="email"><span>Email</span></label>
           <label><input type="radio" name="contactApp" value="telegram"><span>Telegram</span></label>
-          <label><input type="radio" name="contactApp" value="sms"><span>Text</span></label>
         </div>
       </fieldset>
       <label><span id="handle-label">Phone number</span>
-        <input name="contactHandle" maxlength="40" inputmode="tel" autocomplete="tel">
+        <input name="contactHandle" maxlength="100" inputmode="tel" autocomplete="tel">
       </label>
 
       <p class="hint">Trips are for right now. Yours is deleted after an hour, or sooner if you remove it.</p>

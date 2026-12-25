@@ -25,7 +25,7 @@ The idea came from a Reddit thread: a rider and an Uber driver agreed to skip th
 The app has two tabs: **I need a ride** for passengers and **I'm driving** for drivers.
 
 ### Passenger
-- Chooses how to be contacted, for example WhatsApp, and gives their handle or number.
+- Chooses how to be contacted, for example by text message, and gives their number, email or username.
 - Selects a start point and an end point on a map. The post shows the exact address of each.
 - States what they would like to pay, as a starting point for negotiation.
 - Publishes the trip where nearby drivers can see it. Every trip is for right now, so there is no date or time to choose.
@@ -49,8 +49,8 @@ The app has two tabs: **I need a ride** for passengers and **I'm driving** for d
 
 ### Details
 - Passenger gives a first name.
-- Contact options: WhatsApp, Signal, Telegram, text message.
-- The driver's first message is prefilled and opens in the chosen app. Signal does not support prefilled text, so offer copy buttons.
+- Contact options, in this order: text message (the default), WhatsApp, email, Telegram.
+- The driver's first message is prefilled and opens in the chosen app. Copy buttons are there as a backup.
 - A passenger can edit or remove their own post using a secret code saved on their device. With no accounts, the one-trip limit applies per device.
 
 ### Kept out to stay a board

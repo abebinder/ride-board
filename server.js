@@ -63,13 +63,17 @@ function point(p, field) {
 }
 
 function contact(app, raw) {
-  const handle = text(raw, 'your contact details', 40);
+  const handle = text(raw, 'your contact details', 100);
   if (app === 'telegram') {
     const user = handle.replace(/^@/, '');
     if (!/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(user)) throw fail(400, 'Enter a valid Telegram username.');
     return user;
   }
-  if (!['whatsapp', 'signal', 'sms'].includes(app)) throw fail(400, 'Choose how drivers should contact you.');
+  if (app === 'email') {
+    if (!/^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(handle)) throw fail(400, 'Enter a valid email address.');
+    return handle;
+  }
+  if (!['sms', 'whatsapp'].includes(app)) throw fail(400, 'Choose how drivers should contact you.');
   let digits = handle.replace(/\D/g, '');
   if (!handle.startsWith('+') && digits.length === 10) digits = '1' + digits;
   if (digits.length < 8 || digits.length > 15) {
