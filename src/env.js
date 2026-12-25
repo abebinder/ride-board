@@ -9,7 +9,7 @@ export const variables = defineEnvVars({
   TRIP_MINUTES: { schema: (value) => Number(value) || 60 },
 
   // Map services. Change these to switch provider without touching the code.
-  GEOCODER_URL: { schema: defaultTo('https://nominatim.openstreetmap.org') },
+  GEOCODER_URL: { public: true, schema: defaultTo('https://nominatim.openstreetmap.org') },
   TILE_URL: { public: true, schema: defaultTo('https://tile.openstreetmap.org/{z}/{x}/{y}.png') },
   MAP_ATTRIBUTION: {
     public: true,

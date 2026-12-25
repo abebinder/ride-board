@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 
 // How many of each a visitor gets per hour. Kept in memory only, and forgotten every hour.
 // People on the same Wi-Fi or phone network can share an address, so leave some room.
-const LIMITS = { post: 10, contact: 60, lookup: 60 };
+const LIMITS = { post: 10, contact: 60 };
 const used = new Map();
 setInterval(() => used.clear(), 60 * 60_000).unref();
 

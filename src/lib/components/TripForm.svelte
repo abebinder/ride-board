@@ -1,6 +1,6 @@
 <script>
-  import { api } from '#lib/api.js';
   import { APPS } from '#lib/contact.js';
+  import { findAddress, findPlaces } from '#lib/geocoder.js';
   import { exact, fitTrip, stopMarker } from '#lib/map.js';
   import { postTrip, saveTrip } from '#lib/trips.js';
   import AddressField from './AddressField.svelte';
@@ -75,12 +75,12 @@
   }
 
   // Returns the places found, or nothing if it failed or something changed meanwhile.
-  async function lookUp(which, question) {
+  async function lookUp(which, find) {
     const stop = stops[which];
     change(which, { note: 'Looking up the address', busy: true });
     const started = version[which];
     try {
-      const places = await api('POST', '/lookup', question);
+      const places = await find();
       if (started === version[which]) return places;
     } catch (e) {
       if (started === version[which]) stop.note = e.message;
@@ -89,7 +89,7 @@
 
   async function pinToAddress() {
     const which = placing;
-    const places = await lookUp(which, exact(stops[which].point));
+    const places = await lookUp(which, () => findAddress(exact(stops[which].point)));
     if (!places) return;
     if (places.length) settle(which, { address: places[0].address, note: 'Filled in from your pin. Edit it if it looks wrong.' });
     else change(which, { note: 'No address found here. Type it yourself, or move the pin.' });
@@ -99,7 +99,8 @@
     const query = stops[which].address.trim();
     if (!query) { change(which, { note: 'Type an address first.' }); return; }
     const b = map.getBounds();
-    const places = await lookUp(which, { query, near: [b.getWest(), b.getNorth(), b.getEast(), b.getSouth()] });
+    const near = [b.getWest(), b.getNorth(), b.getEast(), b.getSouth()];
+    const places = await lookUp(which, () => findPlaces(query, near));
     if (!places) return;
     if (places.length === 1) choose(which, places[0]);
     else if (places.length) change(which, { note: 'Choose the right one:', matches: places });

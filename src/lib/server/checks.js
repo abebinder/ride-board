@@ -10,14 +10,14 @@ export async function readBody(request) {
   return body;
 }
 
-export function checkText(value, field, max) {
+function checkText(value, field, max) {
   const s = typeof value === 'string' ? value.trim() : '';
   if (!s) error(400, `Add ${field}.`);
   if (s.length > max) error(400, `Shorten ${field} to ${max} characters.`);
   return s;
 }
 
-export function checkPoint(p, field) {
+function checkPoint(p, field) {
   const ok = p && Number.isFinite(p.lat) && Number.isFinite(p.lng) &&
     Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180;
   if (!ok) error(400, `Choose ${field} on the map.`);
