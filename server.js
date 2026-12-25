@@ -198,10 +198,16 @@ async function readBody(req) {
   return body;
 }
 
+const page = (file) => path.join(__dirname, 'public', file);
+const NO_CACHE = 'no-cache';
+const ONE_DAY = 'public, max-age=86400';
 const FILES = {
-  '/': ['index.html', 'text/html'],
-  '/app.js': ['app.js', 'text/javascript'],
-  '/style.css': ['style.css', 'text/css'],
+  '/': [page('index.html'), 'text/html', NO_CACHE],
+  '/app.js': [page('app.js'), 'text/javascript', NO_CACHE],
+  '/style.css': [page('style.css'), 'text/css', NO_CACHE],
+  // The map library, installed by npm.
+  '/leaflet.js': [require.resolve('leaflet/dist/leaflet.js'), 'text/javascript', ONE_DAY],
+  '/leaflet.css': [require.resolve('leaflet/dist/leaflet.css'), 'text/css', ONE_DAY],
 };
 
 async function handle(req, res) {
@@ -212,9 +218,9 @@ async function handle(req, res) {
   };
   try {
     if (req.method === 'GET' && FILES[pathname]) {
-      const [file, type] = FILES[pathname];
-      res.writeHead(200, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-cache' });
-      return res.end(fs.readFileSync(path.join(__dirname, 'public', file)));
+      const [file, type, cache] = FILES[pathname];
+      res.writeHead(200, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': cache });
+      return res.end(fs.readFileSync(file));
     }
     if (pathname === '/config.js' && req.method === 'GET') {
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });

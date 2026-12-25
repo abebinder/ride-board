@@ -2,8 +2,9 @@
 
 Mobile website for posting a trip and letting drivers contact the passenger directly. See `ride-board-requirements.md`.
 
-Needs Node 22.13 or newer. There is nothing to install.
+Needs Node 22.13 or newer.
 
+    npm install
     npm start
 
 Open http://localhost:3000, or the "same Wi-Fi" address it prints on a phone. Use made-up trips and your own contact details only.
