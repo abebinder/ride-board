@@ -13,33 +13,31 @@
 <header>
   <h1>Ride Board</h1>
   <nav>
-    <a href="#trips">Trips</a>
-    <a href="#post">Post a trip</a>
+    <a href="#ride">I need a ride</a>
+    <a href="#drive">I'm driving</a>
   </nav>
 </header>
 
 <main>
-  <section id="page-trips" hidden>
-    <div class="map-wrap">
-      <div id="trips-map" class="map"></div>
-      <button type="button" class="locate" data-map="trips">My location</button>
+  <section id="page-ride" hidden>
+    <div id="ride-status" class="empty" role="status"></div>
+    <div id="my-trip" hidden>
+      <h2>Your trip is posted</h2>
+      <p class="hint" id="my-trip-hint"></p>
+      <div class="map-wrap">
+        <div id="mine-map" class="map"></div>
+      </div>
+      <div id="my-trip-card"></div>
     </div>
-    <div class="list-head">
-      <h2 id="count" aria-live="polite">Loading trips</h2>
-      <button type="button" id="refresh" class="link">Refresh</button>
-    </div>
-    <div id="list"></div>
-  </section>
-
-  <section id="page-post" hidden>
-    <form id="form" novalidate>
+    <form id="form" novalidate hidden>
+      <h2 id="form-title">Post your trip</h2>
       <div class="segmented" role="group" aria-label="Point to place on the map">
         <button type="button" data-point="start" aria-pressed="true">Set start</button>
         <button type="button" data-point="end" aria-pressed="false">Set end</button>
       </div>
       <div class="map-wrap">
-        <div id="post-map" class="map"></div>
-        <button type="button" class="locate" data-map="post">My location</button>
+        <div id="form-map" class="map"></div>
+        <button type="button" class="locate" data-map="form">My location</button>
       </div>
       <p class="hint" id="map-hint" aria-live="polite">Tap the map where you want to be picked up, or type the address below.</p>
       <button type="button" class="primary" id="confirm-pin" hidden>Use this pin</button>
@@ -84,8 +82,28 @@
 
       <p class="hint">Trips are for right now. Yours stays up until you remove it.</p>
       <p class="error" id="form-error" role="alert"></p>
-      <button class="primary" type="submit">Post trip</button>
+      <button class="primary" id="submit" type="submit">Post trip</button>
+      <button class="secondary" id="cancel-edit" type="button" hidden>Cancel</button>
     </form>
+  </section>
+
+  <section id="page-drive" hidden>
+    <div id="drive-blocked" hidden>
+      <h2>You have a trip posted</h2>
+      <p class="hint">This tab is for drivers. To look for passengers, remove your trip first.</p>
+      <a class="primary" href="#ride">Go to my trip</a>
+    </div>
+    <div id="drive-open" hidden>
+      <div class="map-wrap">
+        <div id="drive-map" class="map"></div>
+        <button type="button" class="locate" data-map="drive">My location</button>
+      </div>
+      <div class="list-head">
+        <h2 id="count" aria-live="polite">Loading trips</h2>
+        <button type="button" id="refresh" class="link">Refresh</button>
+      </div>
+      <div id="list"></div>
+    </div>
   </section>
 </main>
 

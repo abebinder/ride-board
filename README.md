@@ -8,7 +8,7 @@ Needs Node 22.13 or newer. There is nothing to install.
 
 Open http://localhost:3000, or the "same Wi-Fi" address it prints on a phone. Use made-up trips and your own contact details only.
 
-- `server.js`: the pages, address lookup, plus post, list, get contact and remove
+- `server.js`: the pages, address lookup, plus post, list, get contact, edit and remove
 - `public/`: the website
 - `data/rides.db`: saved trips (delete it while the server is stopped to start fresh)
 

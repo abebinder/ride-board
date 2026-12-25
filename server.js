@@ -1,4 +1,4 @@
-// Ride Board: serves the pages, four trip actions (post, list, get contact, remove) and address lookup.
+// Ride Board: serves the pages, five trip actions (post, list, get contact, edit, remove) and address lookup.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -61,26 +61,40 @@ function contact(app, raw) {
   return '+' + digits;
 }
 
-function postTrip(b) {
+// Checks what the passenger sent and returns it in column order (see TRIP_COLUMNS).
+const TRIP_COLUMNS = ['start_lat', 'start_lng', 'start_label', 'end_lat', 'end_lng', 'end_label',
+  'offer', 'name', 'contact_app', 'contact_handle'];
+function tripValues(b) {
   const start = point(b.start, 'a start point');
   const end = point(b.end, 'an end point');
   const startLabel = text(b.startLabel, 'the start address', 200);
   const endLabel = text(b.endLabel, 'the end address', 200);
-  const name = text(b.name, 'your first name', 30);
   if (!Number.isInteger(b.offer) || b.offer < 1 || b.offer > 9999) {
     throw fail(400, 'Enter an offer in whole dollars, from 1 to 9999.');
   }
+  const name = text(b.name, 'your first name', 30);
   const handle = contact(b.contactApp, b.contactHandle);
+  return [start.lat, start.lng, startLabel, end.lat, end.lng, endLabel, b.offer, name, b.contactApp, handle];
+}
 
+function postTrip(b) {
+  const values = tripValues(b);
   const id = crypto.randomUUID();
   const code = crypto.randomBytes(18).toString('base64url');
-  db.prepare(`INSERT INTO trips (
-    id, start_lat, start_lng, start_label, end_lat, end_lng, end_label,
-    offer, name, contact_app, contact_handle, code_hash
-  ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).run(
-    id, start.lat, start.lng, startLabel, end.lat, end.lng, endLabel,
-    b.offer, name, b.contactApp, handle, hash(code));
+  const columns = ['id', ...TRIP_COLUMNS, 'code_hash'];
+  db.prepare(`INSERT INTO trips (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`)
+    .run(id, ...values, hash(code));
   return { id, code };
+}
+
+const NOT_YOURS = 'This trip is already gone, or it was posted from another device.';
+
+function editTrip(id, code, b) {
+  const values = tripValues(b);
+  const r = db.prepare(`UPDATE trips SET ${TRIP_COLUMNS.map((c) => c + ' = ?').join(', ')} WHERE id = ? AND code_hash = ?`)
+    .run(...values, id, hash(String(code || '')));
+  if (!r.changes) throw fail(404, NOT_YOURS);
+  return { saved: true };
 }
 
 function listTrips() {
@@ -101,7 +115,7 @@ function getContact(id) {
 
 function removeTrip(id, code) {
   const r = db.prepare('DELETE FROM trips WHERE id = ? AND code_hash = ?').run(id, hash(String(code || '')));
-  if (!r.changes) throw fail(404, 'This trip is already gone, or it was posted from another device.');
+  if (!r.changes) throw fail(404, NOT_YOURS);
   return { removed: true };
 }
 
@@ -211,6 +225,7 @@ async function handle(req, res) {
     if (pathname === '/api/trips' && req.method === 'POST') return send(201, postTrip(await readBody(req)));
     const m = pathname.match(/^\/api\/trips\/([\w-]+)(\/contact)?$/);
     if (m && m[2] && req.method === 'GET') return send(200, getContact(m[1]));
+    if (m && !m[2] && req.method === 'PUT') return send(200, editTrip(m[1], req.headers['x-edit-code'], await readBody(req)));
     if (m && !m[2] && req.method === 'DELETE') return send(200, removeTrip(m[1], req.headers['x-edit-code']));
     throw fail(404, 'Not found.');
   } catch (err) {

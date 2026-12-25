@@ -22,15 +22,18 @@ The idea came from a Reddit thread: a rider and an Uber driver agreed to skip th
 
 ## 4. V1 requirements
 
+The app has two tabs: **I need a ride** for passengers and **I'm driving** for drivers.
+
 ### Passenger
 - Chooses how to be contacted, for example WhatsApp, and gives their handle or number.
 - Selects a start point and an end point on a map. The post shows the exact address of each.
 - States what they would like to pay, as a starting point for negotiation.
 - Publishes the trip where nearby drivers can see it. Every trip is for right now, so there is no date or time to choose.
-- Takes the trip down when they no longer need it. Trips are never hidden or deleted automatically.
+- Has one trip posted at a time, and manages it on the passenger tab.
+- Edits the trip, or takes it down when they no longer need it. Trips are never hidden or deleted automatically.
 
 ### Driver
-- Sees posted trips nearby.
+- Sees posted trips nearby. The driver tab is closed to anyone who has a trip posted, until they remove it.
 - Contacts the passenger on the passenger's chosen app and arranges any deal they like.
 
 ### Happens outside the app
@@ -46,7 +49,7 @@ The idea came from a Reddit thread: a rider and an Uber driver agreed to skip th
 - Passenger gives a first name.
 - Contact options: WhatsApp, Signal, Telegram, text message.
 - The driver's first message is prefilled and opens in the chosen app. Signal does not support prefilled text, so offer copy buttons.
-- A passenger can remove their own post using a secret code saved on their device.
+- A passenger can edit or remove their own post using a secret code saved on their device. With no accounts, the one-trip limit applies per device.
 
 ### Kept out to stay a board
 Automatic matching, an "accept ride" button, in-app bidding, live driver tracking, and push alerts to nearby drivers. Each one makes the app look more like a rideshare service.
@@ -75,7 +78,8 @@ No login is needed for any step. Test only with made-up trips and the owner's ow
 1. **Post** a trip and return its secret code
 2. **List** current trips, without contact details
 3. **Get contact** for one trip
-4. **Remove** a trip, with its code
+4. **Edit** a trip, with its code
+5. **Remove** a trip, with its code
 
 The browser should go through these actions only, never read the table directly. Keep keys out of the code and out of Git.
 

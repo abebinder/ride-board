@@ -51,20 +51,64 @@ document.querySelectorAll('.locate').forEach((b) => {
   };
 });
 
-// ---------- Trips ----------
+// ---------- Trips, shared by both tabs ----------
 let trips = [];
+async function fetchTrips() { trips = await api('GET', '/trips'); }
+
+// One trip per passenger at a time: the newest one this phone holds a code for.
+const myTrip = () => { const codes = mine.all(); return trips.find((t) => codes[t.id]); };
+
+const miles = (t) => L.latLng(t.start).distanceTo(t.end) / 1609.34;
+
+function tripCard(t) {
+  return el('article', { className: 'trip' },
+    el('div', { className: 'top' },
+      el('div', { className: 'route' }, t.startLabel, el('small', { textContent: 'to' }), t.endLabel),
+      el('div', { className: 'price-tag', textContent: '$' + t.offer })),
+    el('p', { className: 'meta', textContent: `${t.name} · about ${Math.max(1, Math.round(miles(t)))} mi straight line` }));
+}
+
+function drawRoute(layer, t) {
+  layer.clearLayers();
+  L.polyline([t.start, t.end], { color: '#14211c', weight: 3, dashArray: '6 6' }).addTo(layer);
+  L.marker(t.end, { icon: pin('B', 'end'), title: 'End' }).addTo(layer);
+}
+
+function errorLine() {
+  const p = el('p', { className: 'error', hidden: true });
+  p.setAttribute('role', 'alert');
+  return p;
+}
+const run = (button, error, fn) => async () => {
+  button.disabled = true;
+  error.hidden = true;
+  try { await fn(); } catch (e) { error.textContent = e.message; error.hidden = false; }
+  button.disabled = false;
+};
+
+// ---------- I'm driving ----------
 let markers;
 let routeLine;
 let selected = null;
 
-const miles = (t) => L.latLng(t.start).distanceTo(t.end) / 1609.34;
-
-async function loadTrips() {
-  try {
-    trips = await api('GET', '/trips');
-  } catch (e) {
+async function showDrive() {
+  let problem;
+  try { await fetchTrips(); } catch (e) { problem = e; }
+  // Someone waiting for a ride isn't driving, so this tab is closed while their trip is up.
+  const blocked = !problem && !!myTrip();
+  $('#drive-blocked').hidden = !blocked;
+  $('#drive-open').hidden = blocked;
+  if (blocked || current !== 'drive') return;
+  if (!maps.drive) {
+    maps.drive = makeMap('drive-map');
+    markers = L.layerGroup().addTo(maps.drive);
+    routeLine = L.layerGroup().addTo(maps.drive);
+    maps.drive.on('moveend', showNearby);
+  }
+  maps.drive.invalidateSize();
+  if (problem) {
     $('#count').textContent = "Couldn't load trips";
-    $('#list').replaceChildren(el('p', { className: 'empty', textContent: e.message }));
+    $('#list').replaceChildren(el('p', { className: 'empty', textContent: problem.message }));
     return;
   }
   markers.clearLayers();
@@ -75,17 +119,21 @@ async function loadTrips() {
         document.getElementById('trip-' + t.id)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }).addTo(markers);
   }
+  // Trips may have been edited, so draw everything again.
+  $('#list').replaceChildren();
+  routeLine.clearLayers();
+  const still = trips.find((t) => t.id === selected);
+  selected = null;
+  if (still) select(still);
   showNearby();
 }
 
-// "Nearby" is whatever part of the map the driver is looking at. Own trips always show.
+// "Nearby" is whatever part of the map the driver is looking at.
 function showNearby() {
-  const own = mine.all();
-  const bounds = maps.trips.getBounds();
-  const shown = trips.filter((t) => own[t.id] || bounds.contains(t.start))
-    .sort((a, b) => !!own[b.id] - !!own[a.id]);
+  const bounds = maps.drive.getBounds();
+  const shown = trips.filter((t) => bounds.contains(t.start));
   // Keep existing cards so an open contact panel survives moving the map.
-  const cards = shown.map((t) => document.getElementById('trip-' + t.id) || card(t, !!own[t.id]));
+  const cards = shown.map((t) => document.getElementById('trip-' + t.id) || driverCard(t));
   $('#count').textContent = shown.length === 1 ? '1 trip here' : `${shown.length} trips here`;
   $('#list').replaceChildren(...(cards.length ? cards
     : [el('p', { className: 'empty', textContent: 'No trips start in this area. Move the map or zoom out to see more.' })]));
@@ -93,52 +141,24 @@ function showNearby() {
 
 function select(t) {
   selected = t.id;
-  document.querySelectorAll('.trip').forEach((c) => c.classList.toggle('selected', c.id === 'trip-' + t.id));
-  routeLine.clearLayers();
-  L.polyline([t.start, t.end], { color: '#14211c', weight: 3, dashArray: '6 6' }).addTo(routeLine);
-  L.marker(t.end, { icon: pin('B', 'end') }).addTo(routeLine);
+  document.querySelectorAll('#list .trip').forEach((c) => c.classList.toggle('selected', c.id === 'trip-' + t.id));
+  drawRoute(routeLine, t);
 }
 
-function card(t, isMine) {
-  const c = el('article', { className: 'trip' + (selected === t.id ? ' selected' : ''), id: 'trip-' + t.id },
-    el('div', { className: 'top' },
-      el('div', { className: 'route' }, t.startLabel, el('small', { textContent: 'to' }), t.endLabel),
-      el('div', { className: 'price-tag', textContent: '$' + t.offer })),
-    el('p', { className: 'meta', textContent: `${t.name} · about ${Math.max(1, Math.round(miles(t)))} mi straight line` }));
-  const error = el('p', { className: 'error', hidden: true });
-  error.setAttribute('role', 'alert');
-  const run = (button, fn) => async () => {
-    button.disabled = true;
-    error.hidden = true;
-    try { await fn(); } catch (e) { error.textContent = e.message; error.hidden = false; }
-    button.disabled = false;
-  };
-
-  const map = el('button', { type: 'button', className: 'secondary', textContent: 'Show route' });
-  map.onclick = () => { select(t); maps.trips.fitBounds([t.start, t.end], { padding: [45, 45] }); scrollTo({ top: 0, behavior: 'smooth' }); };
-  const main = el('button', { type: 'button' });
-  if (isMine) {
-    main.className = 'secondary danger';
-    main.textContent = 'Remove my trip';
-    main.onclick = run(main, async () => {
-      await api('DELETE', '/trips/' + t.id, null, { 'X-Edit-Code': mine.all()[t.id] });
-      const rest = mine.all();
-      delete rest[t.id];
-      mine.save(rest);
-      if (selected === t.id) { selected = null; routeLine.clearLayers(); }
-      c.remove();
-      await loadTrips();
-    });
-  } else {
-    main.className = 'primary';
-    main.textContent = `Contact ${t.name}`;
-    main.onclick = run(main, async () => {
-      const info = await api('GET', `/trips/${t.id}/contact`);
-      main.remove();
-      c.append(contactPanel(t, info));
-    });
-  }
-  c.append(el('div', { className: 'actions' }, map, main), error);
+function driverCard(t) {
+  const c = tripCard(t);
+  c.id = 'trip-' + t.id;
+  c.classList.toggle('selected', selected === t.id);
+  const error = errorLine();
+  const route = el('button', { type: 'button', className: 'secondary', textContent: 'Show route' });
+  route.onclick = () => { select(t); maps.drive.fitBounds([t.start, t.end], { padding: [45, 45] }); scrollTo({ top: 0, behavior: 'smooth' }); };
+  const contact = el('button', { type: 'button', className: 'primary', textContent: `Contact ${t.name}` });
+  contact.onclick = run(contact, error, async () => {
+    const info = await api('GET', `/trips/${t.id}/contact`);
+    contact.remove();
+    c.append(contactPanel(t, info));
+  });
+  c.append(el('div', { className: 'actions' }, route, contact), error);
   return c;
 }
 
@@ -180,7 +200,105 @@ function copyButton(label, value) {
   return b;
 }
 
-// ---------- Post ----------
+// ---------- I need a ride ----------
+let editing = null; // the trip being edited, if any
+let mineRoute;
+
+function showOnly(id) {
+  for (const x of ['ride-status', 'my-trip', 'form']) $('#' + x).hidden = x !== id;
+}
+
+async function showRide() {
+  // Nothing to load for a first post, and don't disturb an edit in progress.
+  if (editing || !Object.keys(mine.all()).length) { showForm(); return; }
+  $('#ride-status').textContent = 'Loading your trip';
+  showOnly('ride-status');
+  try {
+    await fetchTrips();
+  } catch (e) {
+    const retry = el('button', { type: 'button', className: 'secondary', textContent: 'Try again', onclick: showRide });
+    $('#ride-status').replaceChildren(el('p', { textContent: e.message }), retry);
+    return;
+  }
+  const t = myTrip();
+  if (t) showMyTrip(t); else showForm();
+}
+
+function showMyTrip(t) {
+  showOnly('my-trip');
+  $('#my-trip-hint').textContent = `Drivers can see it now. They'll contact you by ${t.contactApp === 'sms' ? 'text message' : APPS[t.contactApp]}.`;
+  if (!maps.mine) {
+    maps.mine = makeMap('mine-map');
+    mineRoute = L.layerGroup().addTo(maps.mine);
+  }
+  maps.mine.invalidateSize();
+  drawRoute(mineRoute, t);
+  L.marker(t.start, { icon: pin('A', 'start'), title: 'Start' }).addTo(mineRoute);
+  maps.mine.fitBounds([t.start, t.end], { padding: [45, 45], maxZoom: 16, animate: false });
+
+  const error = errorLine();
+  const edit = el('button', { type: 'button', className: 'primary', textContent: 'Edit' });
+  edit.onclick = run(edit, error, async () => startEdit(t, await api('GET', `/trips/${t.id}/contact`)));
+  const remove = el('button', { type: 'button', className: 'secondary danger', textContent: 'Remove' });
+  remove.onclick = run(remove, error, async () => {
+    await api('DELETE', '/trips/' + t.id, null, { 'X-Edit-Code': mine.all()[t.id] });
+    const rest = mine.all();
+    delete rest[t.id];
+    mine.save(rest);
+    await showRide();
+    scrollTo(0, 0);
+  });
+  const c = tripCard(t);
+  c.append(el('div', { className: 'actions' }, edit, remove), error);
+  $('#my-trip-card').replaceChildren(c);
+}
+
+function showForm() {
+  showOnly('form');
+  if (!maps.form) {
+    maps.form = makeMap('form-map');
+    maps.form.on('click', placePoint);
+  }
+  maps.form.invalidateSize();
+  $('#form-title').textContent = editing ? 'Edit your trip' : 'Post your trip';
+  $('#submit').textContent = editing ? 'Save changes' : 'Post trip';
+  $('#cancel-edit').hidden = !editing;
+}
+
+function startEdit(t, { app, handle }) {
+  clearForm();
+  editing = t;
+  showForm();
+  form.startLabel.value = t.startLabel;
+  form.endLabel.value = t.endLabel;
+  form.offer.value = t.offer;
+  form.elements.name.value = t.name;
+  form.contactApp.value = app;
+  form.contactHandle.value = handle;
+  form.dispatchEvent(new Event('change'));
+  setPin('start', t.start);
+  setPin('end', t.end);
+  setPlacing('start');
+  maps.form.fitBounds([t.start, t.end], { padding: [45, 45], maxZoom: 16, animate: false });
+  scrollTo(0, 0);
+}
+
+function clearForm() {
+  editing = null;
+  form.reset();
+  form.dispatchEvent(new Event('change'));
+  $('#form-error').textContent = '';
+  for (const which of ['start', 'end']) {
+    points[which]?.remove();
+    delete points[which];
+    unconfirmed[which] = false;
+    version[which]++;
+    results(which).replaceChildren();
+  }
+  setPlacing('start');
+}
+$('#cancel-edit').onclick = () => { clearForm(); showRide(); scrollTo(0, 0); };
+
 const form = $('#form');
 const points = {};
 const unconfirmed = { start: false, end: false }; // pin moved, address not looked up yet
@@ -207,7 +325,7 @@ function setPin(which, latlng) {
   if (points[which]) { points[which].setLatLng(latlng); return; }
   const title = which === 'start' ? 'Start' : 'End';
   points[which] = L.marker(latlng, { draggable: true, icon: pin(which === 'start' ? 'A' : 'B', which), title })
-    .on('dragend', () => pinMoved(which)).addTo(maps.post);
+    .on('dragend', () => pinMoved(which)).addTo(maps.form);
 }
 
 // Moving a pin never looks anything up. The passenger confirms it first.
@@ -258,7 +376,7 @@ $('#confirm-pin').onclick = (e) => {
 function find(which) {
   const query = addressInput(which).value.trim();
   if (!query) { note(which, 'Type an address first.'); return; }
-  const b = maps.post.getBounds();
+  const b = maps.form.getBounds();
   const near = [b.getWest(), b.getNorth(), b.getEast(), b.getSouth()];
   lookUp(which, $(`[data-find=${which}]`), { query, near }, (places) => {
     if (!places.length) { note(which, 'No match found. Check the address, or place the pin on the map.'); return; }
@@ -272,7 +390,7 @@ function choose(which, place) {
   version[which]++;
   addressInput(which).value = place.address;
   setPin(which, place);
-  maps.post.setView(place, 16);
+  maps.form.setView(place, 16);
   note(which, 'Pin placed on the map.');
   settle(which);
 }
@@ -307,7 +425,7 @@ form.addEventListener('change', () => {
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const button = $('.primary', form);
+  const button = $('#submit');
   $('#form-error').textContent = '';
   button.disabled = true;
   try {
@@ -318,48 +436,41 @@ form.addEventListener('submit', async (e) => {
       }
       if (!points[which]) throw new Error(`Set the ${which}: tap Find next to its address, or place its pin on the map.`);
     }
-    const { id, code } = await api('POST', '/trips', {
+    const trip = {
       start: exact(points.start), end: exact(points.end),
       startLabel: form.startLabel.value, endLabel: form.endLabel.value,
       offer: Number(form.offer.value), name: form.elements.name.value,
       contactApp: form.contactApp.value, contactHandle: form.contactHandle.value,
-    });
-    mine.save({ ...mine.all(), [id]: code });
-    const start = exact(points.start);
-    form.reset();
-    form.dispatchEvent(new Event('change'));
-    for (const k of Object.keys(points)) { points[k].remove(); delete points[k]; version[k]++; results(k).replaceChildren(); }
-    setPlacing('start');
-    location.hash = 'trips';
-    showPage();
-    maps.trips.setView(start, 12);
+    };
+    if (editing) {
+      await api('PUT', '/trips/' + editing.id, trip, { 'X-Edit-Code': mine.all()[editing.id] });
+    } else {
+      const { id, code } = await api('POST', '/trips', trip);
+      mine.save({ ...mine.all(), [id]: code });
+    }
+    clearForm();
+    await showRide();
+    scrollTo(0, 0);
   } catch (err) { $('#form-error').textContent = err.message; }
   button.disabled = false;
 });
 
-// ---------- Pages ----------
+// ---------- Tabs ----------
 let current;
 function showPage() {
-  const page = location.hash === '#post' ? 'post' : 'trips';
+  // First visit opens on the passenger tab. After that, the last tab used.
+  const asked = location.hash.slice(1);
+  const page = ['ride', 'drive'].includes(asked) ? asked : localStorage.getItem('lastTab') === 'drive' ? 'drive' : 'ride';
   if (page === current) return;
   current = page;
-  for (const id of ['trips', 'post']) $('#page-' + id).hidden = id !== page;
+  localStorage.setItem('lastTab', page);
+  for (const id of ['ride', 'drive']) $('#page-' + id).hidden = id !== page;
   document.querySelectorAll('nav a').forEach((a) => {
     if (a.hash === '#' + page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   scrollTo(0, 0);
-  if (!maps[page]) {
-    maps[page] = makeMap(page + '-map');
-    if (page === 'post') maps.post.on('click', placePoint);
-    else {
-      markers = L.layerGroup().addTo(maps.trips);
-      routeLine = L.layerGroup().addTo(maps.trips);
-      maps.trips.on('moveend', showNearby);
-    }
-  }
-  maps[page].invalidateSize();
-  if (page === 'trips') loadTrips();
+  if (page === 'ride') showRide(); else showDrive();
 }
 addEventListener('hashchange', showPage);
-$('#refresh').onclick = loadTrips;
+$('#refresh').onclick = showDrive;
 showPage();
