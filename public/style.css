@@ -10,10 +10,10 @@ header h1 { margin:0 auto 8px; font-size:22px; max-width:568px; }
 nav { display:flex; gap:24px; max-width:568px; margin:auto; }
 nav a { color:#fff; text-decoration:none; padding:10px 0; border-bottom:4px solid transparent; }
 nav a[aria-current] { border-color:var(--yellow); font-weight:650; }
-main { max-width:600px; margin:auto; padding:0 16px 40px; }
+main { max-width:600px; margin:auto; padding:16px 16px 40px; }
 h2 { font-size:18px; margin:0; }
 
-.map-wrap { position:relative; margin:0 -16px; }
+.map-wrap { position:relative; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
 .map { height:38vh; min-height:240px; background:#dde5e0; z-index:0; }
 .locate { position:absolute; right:10px; top:10px; z-index:1; background:#fff; border:1px solid var(--line); border-radius:8px; padding:9px 12px; font-size:14px; }
 .pin { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; border:3px solid #fff; background:var(--green); color:#fff; font:700 13px system-ui,sans-serif; box-shadow:0 1px 4px #0006; }
@@ -56,9 +56,10 @@ legend { font-weight:600; padding:0; margin-bottom:6px; }
 .choices span { display:block; text-align:center; padding:11px 12px; border:1px solid #87968e; border-radius:9px; background:#fff; }
 .choices input:checked + span { background:var(--green); border-color:var(--green); color:#fff; font-weight:600; }
 .choices input:focus-visible + span { outline:3px solid var(--yellow); outline-offset:2px; }
-.segmented { display:flex; margin:0 -16px; }
+.segmented { display:flex; margin-bottom:10px; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
 .segmented button { flex:1; padding:13px; border:0; background:#e2eae5; }
 .segmented button[aria-pressed=true] { background:#fff; font-weight:650; box-shadow:inset 0 -3px var(--green); }
+.segmented button:focus-visible { outline-offset:-3px; box-shadow:none; }
 .money { position:relative; display:block; }
 .money span { position:absolute; left:12px; top:18px; font-weight:400; }
 .money input { padding-left:28px !important; }
