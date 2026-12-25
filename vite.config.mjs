@@ -6,6 +6,4 @@ export default defineConfig({
   root: 'web',
   plugins: [svelte({ configFile: false })],
   build: { outDir: '../dist', emptyOutDir: true },
-  // During `npm run dev`, trips and settings come from the server that dev.mjs starts.
-  server: { proxy: { '/api': 'http://127.0.0.1:3001', '/config.js': 'http://127.0.0.1:3001' } },
 });
