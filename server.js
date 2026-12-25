@@ -209,6 +209,29 @@ async function lookup(b) {
     .filter((p) => !seen.has(p.address) && seen.add(p.address));
 }
 
+// ---------- Limits per visitor ----------
+// How many of each a visitor gets per hour. Kept in memory only, and forgotten every hour.
+// People on the same Wi-Fi or phone network can share an address, so leave some room.
+const LIMITS = { post: 10, contact: 60, lookup: 60 };
+const used = new Map();
+setInterval(() => used.clear(), 60 * 60_000);
+
+// Behind a proxy, every request seems to come from the proxy. Set BEHIND_PROXY=1 to use the address it
+// reports instead. Never set it without a proxy, because visitors could then fake their address.
+function visitor(req) {
+  const reported = process.env.BEHIND_PROXY === '1' && req.headers['x-forwarded-for'];
+  const ip = (reported ? reported.split(',').pop().trim() : req.socket.remoteAddress) || '';
+  // One IPv6 connection has a huge range of addresses, so count the whole range as one visitor.
+  return ip.includes('.') ? ip : ip.split(':').slice(0, 4).join(':');
+}
+
+function limit(req, action) {
+  const key = `${action} ${visitor(req)}`;
+  const count = (used.get(key) || 0) + 1;
+  if (count > LIMITS[action]) throw fail(429, 'Too many requests from your connection. Try again in an hour.');
+  used.set(key, count);
+}
+
 async function readBody(req) {
   let raw = '';
   for await (const chunk of req) {
@@ -249,11 +272,22 @@ async function handle(req, res) {
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(`window.CONFIG = ${JSON.stringify(PAGE_CONFIG)};`);
     }
-    if (pathname === '/api/lookup' && req.method === 'POST') return send(200, await lookup(await readBody(req)));
+    if (pathname === '/api/lookup' && req.method === 'POST') {
+      limit(req, 'lookup');
+      return send(200, await lookup(await readBody(req)));
+    }
     if (pathname === '/api/trips' && req.method === 'GET') return send(200, listTrips());
-    if (pathname === '/api/trips' && req.method === 'POST') return send(201, postTrip(await readBody(req)));
+    if (pathname === '/api/trips' && req.method === 'POST') {
+      const trip = await readBody(req);
+      tripValues(trip); // so mistakes in the form don't use up the limit
+      limit(req, 'post');
+      return send(201, postTrip(trip));
+    }
     const m = pathname.match(/^\/api\/trips\/([\w-]+)(\/contact)?$/);
-    if (m && m[2] && req.method === 'GET') return send(200, getContact(m[1]));
+    if (m && m[2] && req.method === 'GET') {
+      limit(req, 'contact');
+      return send(200, getContact(m[1]));
+    }
     if (m && !m[2] && req.method === 'PUT') return send(200, editTrip(m[1], req.headers['x-edit-code'], await readBody(req)));
     if (m && !m[2] && req.method === 'DELETE') return send(200, removeTrip(m[1], req.headers['x-edit-code']));
     throw fail(404, 'Not found.');

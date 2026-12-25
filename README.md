@@ -17,6 +17,12 @@ Open http://localhost:3000, or the "same Wi-Fi" address it prints on a phone. Us
 
 The server deletes trips one hour after posting. To change that, for example while testing, set `TRIP_MINUTES` before `npm start`.
 
+## Limits per visitor
+
+Each hour, a visitor can post 10 trips, open 60 contacts and look up 60 addresses. The numbers are in `LIMITS` in `server.js`.
+
+Behind a proxy, such as the one that provides https, set `BEHIND_PROXY=1`. Without it, all visitors share one limit. Don't set it when there is no proxy.
+
 ## Map services
 
 The map and address lookup use OpenStreetMap's free, donation-funded servers. Follow their [lookup policy](https://operations.osmfoundation.org/policies/nominatim/) and [tile policy](https://operations.osmfoundation.org/policies/tiles/).
