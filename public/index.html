@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a5c41">
+<meta name="theme-color" content="#ffffff">
 <title>Ride Board</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/leaflet.css">
@@ -13,8 +13,14 @@
 <header>
   <h1>Ride Board</h1>
   <nav>
-    <a href="#ride">I need a ride</a>
-    <a href="#drive">I'm driving</a>
+    <a href="#ride">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+      I need a ride
+    </a>
+    <a href="#drive">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v-4l2.2-5.6A2 2 0 0 1 7 6h10a2 2 0 0 1 1.8 1.4L21 13v4zM3.5 12.5h17M5 17v2M19 17v2M7 15h.01M17 15h.01"/></svg>
+      I'm driving
+    </a>
   </nav>
 </header>
 
@@ -31,9 +37,9 @@
     </div>
     <form id="form" novalidate hidden>
       <h2 id="form-title">Post your trip</h2>
-      <div class="segmented" role="group" aria-label="Point to place on the map">
-        <button type="button" data-point="start" aria-pressed="true">Set start</button>
-        <button type="button" data-point="end" aria-pressed="false">Set end</button>
+      <div class="points" role="group" aria-label="Point to place on the map">
+        <button type="button" data-point="start" aria-pressed="true"><span aria-hidden="true">A</span>Set start</button>
+        <button type="button" data-point="end" aria-pressed="false"><span aria-hidden="true">B</span>Set end</button>
       </div>
       <div class="map-wrap">
         <div id="form-map" class="map"></div>

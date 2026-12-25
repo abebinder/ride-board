@@ -65,7 +65,9 @@ const distance = (t) => (miles(t) < 1 ? 'under 1 mi' : `about ${Math.round(miles
 function tripCard(t, meta = `${t.name} · ${distance(t)}`) {
   return el('article', { className: 'trip' },
     el('div', { className: 'top' },
-      el('div', { className: 'route' }, t.startLabel, el('small', { textContent: 'to' }), t.endLabel),
+      el('div', { className: 'route' },
+        el('div', { className: 'stop', textContent: t.startLabel }),
+        el('div', { className: 'stop end', textContent: t.endLabel })),
       el('div', { className: 'price-tag', textContent: '$' + t.offer })),
     el('p', { className: 'meta', textContent: meta }));
 }
