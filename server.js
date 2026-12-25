@@ -234,7 +234,7 @@ const FILES = {
 };
 
 async function handle(req, res) {
-  const { pathname } = new URL(req.url, 'http://localhost');
+  const pathname = req.url.split('?')[0];
   const send = (status, data) => {
     res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(data));
