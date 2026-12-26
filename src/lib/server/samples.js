@@ -1,5 +1,9 @@
-// Ten made-up Seattle trips for trying things out. Only the built-in database gets them, never the online one.
-import { TRIP_MINUTES } from '$app/env/private';
+// Ten made-up Seattle trips for trying things out, on this computer and on the staging site. Never on the live site.
+import { DATABASE_URL, TRIP_MINUTES } from '$app/env/private';
+import { query } from './database.js';
+
+// Vercel sets VERCEL_ENV, and calls every branch except main a preview.
+export const USE_SAMPLES = !DATABASE_URL || process.env.VERCEL_ENV === 'preview';
 
 const PLACES = {
   'Pike Place Market': [47.6097, -122.3422],
@@ -35,14 +39,15 @@ const TRIPS = [
 
 const TRIP_LIFE = TRIP_MINUTES * 60_000;
 
-// Adds the trips, then checks every minute and posts the expired ones again, so there are always ten.
-export async function addSamples(query) {
-  const post = (postedAt) => Promise.all(TRIPS.map(([name, start, end, offer, app, handle], i) => query(
-    `INSERT INTO trips VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NULL, $12)
-     ON CONFLICT (id) DO UPDATE SET posted_at = excluded.posted_at WHERE trips.posted_at <= $13`,
-    [`sample-${i + 1}`, ...PLACES[start], start, ...PLACES[end], end, offer, name, app, handle,
-      postedAt(i), new Date(Date.now() - TRIP_LIFE)],
-  )));
-  await post((i) => new Date(Date.now() - (i * TRIP_LIFE) / TRIPS.length)); // spread out, so they don't all expire at once
-  setInterval(() => post(() => new Date()).catch(console.error), 60_000).unref();
+// Adds the trips that aren't there. Each has a different time left, so they don't all expire at once.
+export async function addSamples() {
+  const rows = TRIPS.map(([name, start, end, offer, app, handle], i) => ({
+    id: `sample-${i + 1}`,
+    start_lat: PLACES[start][0], start_lng: PLACES[start][1], start_label: start,
+    end_lat: PLACES[end][0], end_lng: PLACES[end][1], end_label: end,
+    offer, name, contact_app: app, contact_handle: handle,
+    posted_at: new Date(Date.now() - (i * TRIP_LIFE) / TRIPS.length),
+  }));
+  await query('INSERT INTO trips SELECT * FROM json_populate_recordset(NULL::trips, $1) ON CONFLICT (id) DO NOTHING',
+    [JSON.stringify(rows)]);
 }

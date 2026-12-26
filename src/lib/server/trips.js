@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { error } from '@sveltejs/kit';
 import { TRIP_MINUTES } from '$app/env/private';
 import { query } from './database.js';
+import { addSamples, USE_SAMPLES } from './samples.js';
 
 const TRIP_LIFE = TRIP_MINUTES * 60_000;
 
@@ -23,6 +24,10 @@ export const deleteExpired = () => query('DELETE FROM trips WHERE posted_at <= $
 
 // Everything except the contact details, which drivers ask for one trip at a time.
 export async function listTrips() {
+  if (USE_SAMPLES) {
+    await deleteExpired(); // first, so expired samples are added again
+    await addSamples();
+  }
   const [rows] = await Promise.all([
     query('SELECT * FROM trips WHERE posted_at > $1 ORDER BY posted_at DESC LIMIT 500', [cutoff()]),
     deleteExpired(),
