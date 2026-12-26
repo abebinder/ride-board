@@ -31,7 +31,7 @@ The app has two tabs: **I need a ride** for passengers and **I'm driving** for d
 - Publishes the trip where nearby drivers can see it. Every trip is for right now, so there is no date or time to choose.
 - Has one trip posted at a time, and manages it on the passenger tab.
 - Edits the trip, or takes it down when they no longer need it.
-- Trips are deleted from the database one hour after posting. Editing a trip does not extend the hour.
+- Trips are deleted from the database 8 hours after posting. Editing a trip does not extend that.
 
 ### Driver
 - Sees posted trips nearby. The driver tab is closed to anyone who has a trip posted, until they remove it.
@@ -72,7 +72,7 @@ No login is needed for any step. Test only with made-up trips and the owner's ow
 |---|---|
 | Start and end | Exact coordinates and address for each |
 | Offer | Whole dollars |
-| Posting time | Used to delete the trip after an hour |
+| Posting time | Used to delete the trip after 8 hours |
 | First name | |
 | Contact app and handle | Never included in the list of trips |
 | Edit code | Stored hashed |

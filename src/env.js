@@ -7,7 +7,7 @@ export const variables = defineEnvVars({
   // The Neon database. Empty means a temporary one on this computer, see src/lib/server/database.js.
   DATABASE_URL: { schema: defaultTo('') },
   // Trips are deleted this long after posting. Shorten it while testing.
-  TRIP_MINUTES: { schema: (value) => Number(value) || 60 },
+  TRIP_MINUTES: { schema: (value) => Number(value) || 8 * 60 },
 
   // Map services. Change these to switch provider without touching the code.
   GEOCODER_URL: { public: true, schema: defaultTo('https://nominatim.openstreetmap.org') },
