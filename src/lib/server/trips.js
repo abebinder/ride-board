@@ -38,7 +38,7 @@ export async function listTrips() {
       start: { lat: t.start_lat, lng: t.start_lng }, startLabel: t.start_label,
       end: { lat: t.end_lat, lng: t.end_lng }, endLabel: t.end_label,
       offer: t.offer, name: t.name, contactApp: t.contact_app,
-      expiresAt: t.posted_at.getTime() + TRIP_LIFE,
+      postedAt: t.posted_at.getTime(), expiresAt: t.posted_at.getTime() + TRIP_LIFE,
     }));
 }
 

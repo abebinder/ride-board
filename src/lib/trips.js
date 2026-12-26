@@ -36,3 +36,11 @@ export function distance(trip) {
   const miles = L.latLng(trip.start).distanceTo(trip.end) / 1609.34;
   return miles < 1 ? 'under 1 mi' : `about ${Math.round(miles)} mi`;
 }
+
+export function postedAgo(trip, now) {
+  const minutes = Math.floor((now - trip.postedAt) / 60_000);
+  if (minutes < 1) return 'Posted just now';
+  if (minutes < 60) return `Posted ${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  return `Posted ${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+}
