@@ -49,7 +49,7 @@ The app has two tabs: **I need a ride** for passengers and **I'm driving** for d
 ### Details
 - Passenger gives a first name.
 - Contact options, in this order: text message (the default), WhatsApp, email, Telegram.
-- The driver's first message is prefilled and opens in the chosen app. Copy buttons are there as a backup.
+- The driver's first message is prefilled and opens in the chosen app.
 - A passenger can edit or remove their own post using a secret code saved on their device. With no accounts, the one-trip limit applies per device.
 
 ### Kept out to stay a board

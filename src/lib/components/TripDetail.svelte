@@ -2,15 +2,13 @@
   import { onMount } from 'svelte';
   import { APPS, contactLink, googleMapsLink, messageFor } from '#lib/contact.js';
   import { distance, fetchContact } from '#lib/trips.js';
-  import CopyButton from './CopyButton.svelte';
   import TripCard from './TripCard.svelte';
 
   let { trip } = $props();
   let contact = $state(null); // not in the list of trips, so it's fetched when the trip is opened
   let error = $state('');
 
-  const message = $derived(messageFor(trip));
-  const link = $derived(contact && contactLink(contact, message));
+  const link = $derived(contact && contactLink(contact, messageFor(trip)));
   const handle = $derived(contact?.app === 'telegram' ? '@' + contact.handle : contact?.handle);
   const newTab = $derived(link?.startsWith('https:') ? { target: '_blank', rel: 'noopener' } : {});
 
@@ -31,12 +29,7 @@
   <div class="contact">
     {#if contact}
       <p><strong>{APPS[contact.app].choice}: {handle}</strong></p>
-      <p>{message}</p>
-      <div class="actions">
-        <a class="primary" href={link} {...newTab}>Open {APPS[contact.app].name}</a>
-        <CopyButton label="Copy message" value={message} />
-        <CopyButton label="Copy contact" value={handle} />
-      </div>
+      <a class="primary" href={link} {...newTab}>Open {APPS[contact.app].name}</a>
     {:else if error}
       <p class="error" role="alert">{error}</p>
       <button type="button" class="secondary" onclick={loadContact}>Try again</button>
