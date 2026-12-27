@@ -62,10 +62,11 @@ button:disabled { opacity: .6; cursor: default; }
 .stop.end::before { border-color: var(--ink); border-radius: 3px; }
 .stop:not(.end)::after { content: ""; position: absolute; left: -19px; top: 21px; bottom: -15px; width: 2px; border-radius: 1px; background: #c9ccd3; }
 .meta { margin: 12px 0 16px; color: var(--muted); }
-.contact { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+/* The height keeps the map button from moving when the contact details load. */
+.contact { min-height: 104px; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
 .contact p { margin: 0 0 12px; overflow-wrap: anywhere; user-select: text; }
 #drive-detail .meta { margin-bottom: 0; }
-#drive-detail .actions { margin-top: 16px; }
+#drive-detail .actions { margin-top: 10px; }
 #my-trip .hint, #drive-blocked .hint { margin: 4px 0 16px; }
 #my-trip-card { margin-top: 14px; }
 

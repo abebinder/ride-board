@@ -22,10 +22,6 @@
 <!-- No reset: DriveTab scrolls back to where the driver was in the list. -->
 <a class="back" href="/drive" data-sveltekit-reset="false">← Back to trips</a>
 <TripCard {trip} meta="{trip.name} · {distance(trip)}">
-  <div class="actions">
-    <a class="secondary" href={googleMapsLink(trip)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
-  </div>
-
   <div class="contact">
     {#if contact}
       <p><strong>{APPS[contact.app].choice}: {handle}</strong></p>
@@ -36,5 +32,9 @@
     {:else}
       <p class="hint" role="status">Loading contact details</p>
     {/if}
+  </div>
+
+  <div class="actions">
+    <a class="secondary" href={googleMapsLink(trip)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
   </div>
 </TripCard>
