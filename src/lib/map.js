@@ -2,10 +2,10 @@ import L from 'leaflet';
 import { MAP_ATTRIBUTION, TILE_URL } from '$app/env/public';
 import { distance, shortDistance } from './trips.js';
 
-const HOME = [47.61, -122.33]; // Seattle, used until the phone shares a location
+const HOME = [39, -97]; // The whole US, until the person shares a location or moves the map
 
 export function makeMap(node) {
-  const map = L.map(node).setView(HOME, 11);
+  const map = L.map(node).setView(HOME, 3);
   L.tileLayer(TILE_URL, { maxZoom: 18, attribution: MAP_ATTRIBUTION }).addTo(map);
   return map;
 }

@@ -1,0 +1,3 @@
+# Trips hold names, addresses and phone numbers, so keep them out of search engines.
+User-agent: *
+Disallow: /api/

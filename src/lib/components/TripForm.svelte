@@ -164,9 +164,9 @@
     <button type="button" class="primary" id="confirm-pin" disabled={stops[placing].busy} onclick={pinToAddress}>Use this {placing} pin</button>
   {/if}
 
-  <AddressField id="start-address" label="Start address" placeholder="400 Broad St, Seattle" bind:stop={stops.start}
+  <AddressField id="start-address" label="Start address" placeholder="123 Main St, Springfield" bind:stop={stops.start}
     onfind={() => addressToPin('start')} ontype={() => typed('start')} onchoose={(place) => choose('start', place)} />
-  <AddressField id="end-address" label="End address" placeholder="17801 International Blvd" bind:stop={stops.end}
+  <AddressField id="end-address" label="End address" placeholder="456 Oak Ave, Springfield" bind:stop={stops.end}
     onfind={() => addressToPin('end')} ontype={() => typed('end')} onchoose={(place) => choose('end', place)} />
   <p class="hint">Drivers see these addresses and the exact pins.</p>
 

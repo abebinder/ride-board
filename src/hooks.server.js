@@ -1,7 +1,13 @@
+const SITE = 'https://ride-board.org';
+
 // Runs for every page and API request. Browsers should always ask for the latest, and never store trips.
 export async function handle({ event, resolve }) {
   const response = await resolve(event);
-  response.headers.set('Cache-Control', event.url.pathname.startsWith('/api/') ? 'no-store' : 'no-cache');
+  const path = event.url.pathname;
+  response.headers.set('Cache-Control', path.startsWith('/api/') ? 'no-store' : 'no-cache');
+  // Search engines must skip trips. Other pages count as one, whichever address the site was opened on.
+  if (/^\/(api|drive)\/./.test(path)) response.headers.set('X-Robots-Tag', 'noindex');
+  else response.headers.append('Link', `<${SITE}${path}>; rel="canonical"`);
   return response;
 }
 

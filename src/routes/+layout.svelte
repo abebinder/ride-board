@@ -10,8 +10,14 @@
 
   const tab = $derived(page.error ? null : { '/ride': 'ride', '/drive/[[trip]]': 'drive' }[page.route.id]);
 
+  const title = $derived(tab === 'drive' ? 'Trips near you | Ride Board' : 'Ride Board: a free bulletin board for rides');
+
   $effect(() => { if (tab) localStorage.setItem('lastTab', tab); });
 </script>
+
+<svelte:head>
+  <title>{title}</title>
+</svelte:head>
 
 <header>
   <h1>Ride Board</h1>
