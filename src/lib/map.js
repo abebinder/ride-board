@@ -2,10 +2,14 @@ import L from 'leaflet';
 import { MAP_ATTRIBUTION, TILE_URL } from '$app/env/public';
 import { distance, shortDistance } from './trips.js';
 
-const HOME = [39, -97]; // The whole US, until the person shares a location or moves the map
+// Where a map opens: around the visitor's city if the server could tell (see src/hooks.server.js), or else the whole US.
+function openingView() {
+  const area = document.querySelector('meta[name="visitor-area"]').content;
+  return area ? [area.split(',').map(Number), 10] : [[39, -97], 3];
+}
 
 export function makeMap(node) {
-  const map = L.map(node).setView(HOME, 3);
+  const map = L.map(node).setView(...openingView());
   L.tileLayer(TILE_URL, { maxZoom: 18, attribution: MAP_ATTRIBUTION }).addTo(map);
   return map;
 }
