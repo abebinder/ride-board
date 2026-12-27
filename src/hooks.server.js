@@ -14,9 +14,10 @@ export async function handle({ event, resolve }) {
   });
   const path = event.url.pathname;
   response.headers.set('Cache-Control', path.startsWith('/api/') ? 'no-store' : 'no-cache');
-  // Search engines must skip trips. Other pages count as one, whichever address the site was opened on.
-  if (/^\/(api|drive)\/./.test(path)) response.headers.set('X-Robots-Tag', 'noindex');
-  else response.headers.append('Link', `<${SITE}${path}>; rel="canonical"`);
+  // Search engines must skip trips, and the list of them, which they can't load anyway. The front page opens the
+  // passenger tab, so those two count as one page.
+  if (/^\/(api|drive)(\/|$)/.test(path)) response.headers.set('X-Robots-Tag', 'noindex');
+  else response.headers.append('Link', `<${SITE}${path === '/ride' ? '/' : path}>; rel="canonical"`);
   return response;
 }
 

@@ -5,6 +5,7 @@
 <footer>
   <details>
     <summary>How this works</summary>
+    <p>Need a ride? Post where you're going. Drivers who see it contact you by text, WhatsApp, email or Telegram, and the two of you agree on the price and pickup.</p>
     <ul>
       <li>Ride Board is a free bulletin board. It doesn't provide rides, set prices or take a cut.</li>
       <li>Nobody here is checked: not drivers, passengers, cars, licenses or insurance. Use your own judgment.</li>

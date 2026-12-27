@@ -1,12 +1,15 @@
 <script>
-  import 'leaflet/dist/leaflet.css';
   import '../style.css';
+  import { onMount } from 'svelte';
   import { page } from '$app/state';
-  import DriveTab from '#lib/components/DriveTab.svelte';
   import HowItWorks from '#lib/components/HowItWorks.svelte';
-  import RideTab from '#lib/components/RideTab.svelte';
 
   let { children } = $props();
+
+  // The server sends everything but the tabs, so search engines have something to read. The tabs are drawn in the
+  // browser only, because the map and the saved edit codes don't exist on the server.
+  let Tabs = $state.raw();
+  onMount(async () => { Tabs = (await import('#lib/components/Tabs.svelte')).default; });
 
   const tab = $derived(page.error ? null : { '/ride': 'ride', '/drive/[[trip]]': 'drive' }[page.route.id]);
 
@@ -33,10 +36,12 @@
   </nav>
 </header>
 
-<!-- Both tabs stay in place, so a half-filled form survives a look at the other tab. -->
 <main>
-  <section hidden={tab !== 'ride'}><RideTab active={tab === 'ride'} /></section>
-  <section hidden={tab !== 'drive'}><DriveTab active={tab === 'drive'} tripId={page.params.trip} /></section>
+  {#if Tabs}
+    <Tabs {tab} tripId={page.params.trip} />
+  {:else if !page.error}
+    <p class="empty" role="status">Loading</p>
+  {/if}
   {@render children()}
 </main>
 
