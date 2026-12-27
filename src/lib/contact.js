@@ -1,5 +1,8 @@
 // The ways a driver can reach a passenger, in the order the form shows them.
-const phone = { label: 'Phone number', inputmode: 'tel', autocomplete: 'tel' };
+const phone = {
+  label: 'Phone number', inputmode: 'tel', autocomplete: 'tel',
+  hint: "Don't want to share your number? Use email, Telegram or a free Google Voice number.",
+};
 export const APPS = {
   sms: { choice: 'Text', name: 'text message', field: phone },
   whatsapp: { choice: 'WhatsApp', name: 'WhatsApp', field: phone },

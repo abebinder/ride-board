@@ -185,6 +185,7 @@
   <label>{handleField.label}
     <input bind:value={fields.contactHandle} name="contactHandle" maxlength="100" inputmode={handleField.inputmode} autocomplete={handleField.autocomplete}>
   </label>
+  {#if handleField.hint}<p class="hint">{handleField.hint}</p>{/if}
 
   <p class="error" role="alert">{error}</p>
   <button class="primary" type="submit" disabled={sending}>{old ? 'Save changes' : 'Post trip'}</button>
