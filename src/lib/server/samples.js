@@ -4,6 +4,7 @@ import { query } from './database.js';
 
 // Vercel sets VERCEL_ENV, and calls every branch except main a preview.
 export const USE_SAMPLES = !DATABASE_URL || process.env.VERCEL_ENV === 'preview';
+export const SAMPLE_AREA = '47.6,-122.3';
 
 const PLACES = {
   'Pike Place Market': [47.6097, -122.3422],

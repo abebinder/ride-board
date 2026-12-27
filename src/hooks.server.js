@@ -1,10 +1,14 @@
+import { SAMPLE_AREA, USE_SAMPLES } from '#lib/server/samples.js';
+
 const SITE = 'https://ride-board.org';
 
 // Roughly where the visitor is, as "lat,lng", so the map can open there. Vercel works it out from their IP address and
-// adds it to each request. Empty when it's unknown, and on this computer. It's only sent back to them, never stored.
+// adds it to each request. When it's unknown, as on this computer, it's empty, or Seattle if the sample trips are in use.
+// It's only sent back to them, never stored.
 function visitorArea(headers) {
   const point = ['latitude', 'longitude'].map((name) => parseFloat(headers.get('x-vercel-ip-' + name)));
-  return point.every(Number.isFinite) ? point.map((n) => n.toFixed(1)).join() : '';
+  if (point.every(Number.isFinite)) return point.map((n) => n.toFixed(1)).join();
+  return USE_SAMPLES ? SAMPLE_AREA : '';
 }
 
 // Runs for every page and API request. Browsers should always ask for the latest, and never store trips.
