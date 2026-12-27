@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import { MAP_ATTRIBUTION, TILE_URL } from '$app/env/public';
+import { distance, shortDistance } from './trips.js';
 
 const HOME = [47.61, -122.33]; // Seattle, used until the phone shares a location
 
@@ -24,8 +25,8 @@ export const stopMarker = (which, point, options) => L.marker(point, {
 export const tripMarkers = (trip) =>
   L.layerGroup([stopMarker('start', trip.start), stopMarker('end', trip.end)]);
 
-export const priceMarkers = (trips, onpick) => L.layerGroup(trips.map((t) =>
-  L.marker(t.start, { icon: icon('$' + t.offer, 'price'), title: `${t.startLabel} to ${t.endLabel}` })
+export const distanceMarkers = (trips, onpick) => L.layerGroup(trips.map((t) =>
+  L.marker(t.start, { icon: icon(shortDistance(t), 'distance'), title: `${t.startLabel} to ${t.endLabel}, ${distance(t)}` })
     .on('click', () => onpick(t))));
 
 export function fitTrip(map, trip) {

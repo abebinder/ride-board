@@ -21,7 +21,7 @@
   });
   const stops = $state({ start: newStop(old?.startLabel, old?.start), end: newStop(old?.endLabel, old?.end) });
   const fields = $state({
-    offer: old ? String(old.offer) : '', name: old?.name ?? '',
+    name: old?.name ?? '',
     contactApp: contact?.app ?? 'sms', contactHandle: contact?.handle ?? '',
   });
   let placing = $state('start'); // which pin a tap on the map moves
@@ -130,7 +130,7 @@
     return {
       start: exact(stops.start.point), startLabel: stops.start.address,
       end: exact(stops.end.point), endLabel: stops.end.address,
-      ...fields, offer: Number(fields.offer),
+      ...fields,
     };
   }
 
@@ -170,9 +170,6 @@
     onfind={() => addressToPin('end')} ontype={() => typed('end')} onchoose={(place) => choose('end', place)} />
   <p class="hint">Drivers see these addresses and the exact pins.</p>
 
-  <label>Your offer
-    <span class="money"><span aria-hidden="true">$</span><input bind:value={fields.offer} name="offer" inputmode="numeric" maxlength="4" placeholder="25" autocomplete="off"></span>
-  </label>
   <label>First name
     <input bind:value={fields.name} name="name" maxlength="30" autocomplete="given-name">
   </label>

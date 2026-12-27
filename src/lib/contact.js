@@ -8,8 +8,8 @@ export const APPS = {
 };
 
 export const messageFor = (trip) =>
-  `Hi ${trip.name}, I saw your trip on Ride Board: ${trip.startLabel} to ${trip.endLabel}, ` +
-  `$${trip.offer}. I can drive you. Does that still work?`;
+  `Hi ${trip.name}, I saw your trip on Ride Board: ${trip.startLabel} to ${trip.endLabel}. ` +
+  `I can drive you. Does that still work?`;
 
 // A link that opens the app with the message filled in. The driver still presses send.
 export function contactLink({ app, handle }, message) {

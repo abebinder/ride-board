@@ -32,10 +32,11 @@ export async function removeTrip(id) {
   saveCodes(rest);
 }
 
-export function distance(trip) {
-  const miles = L.latLng(trip.start).distanceTo(trip.end) / 1609.34;
-  return miles < 1 ? 'under 1 mi' : `about ${Math.round(miles)} mi`;
-}
+// In a straight line, so the drive is a bit longer.
+const miles = (trip) => L.latLng(trip.start).distanceTo(trip.end) / 1609.34;
+
+export const distance = (trip) => (miles(trip) < 1 ? 'under 1 mi' : `about ${Math.round(miles(trip))} mi`);
+export const shortDistance = (trip) => (miles(trip) < 1 ? '<1 mi' : `${Math.round(miles(trip))} mi`);
 
 export function postedAgo(trip, now) {
   const minutes = Math.floor((now - trip.postedAt) / 60_000);

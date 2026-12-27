@@ -1,7 +1,7 @@
 <script>
   import { tick, untrack } from 'svelte';
   import { goto } from '$app/navigation';
-  import { fitTrip, priceMarkers, tripMarkers } from '#lib/map.js';
+  import { distanceMarkers, fitTrip, tripMarkers } from '#lib/map.js';
   import { distance, fetchTrips, findMine } from '#lib/trips.js';
   import MapView from './MapView.svelte';
   import TripCard from './TripCard.svelte';
@@ -33,10 +33,10 @@
     map.on('moveend', look);
   });
 
-  // Prices on the map with the list, or A and B for the open trip.
+  // Distances on the map with the list, or A and B for the open trip.
   $effect(() => {
     if (!map) return;
-    const markers = open ? tripMarkers(open) : priceMarkers(trips, (t) => goto('/drive/' + t.id));
+    const markers = open ? tripMarkers(open) : distanceMarkers(trips, (t) => goto('/drive/' + t.id));
     markers.addTo(map);
     return () => markers.remove();
   });

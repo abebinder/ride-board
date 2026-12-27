@@ -4,7 +4,7 @@ Last updated: December 24, 2026. Status: idea stage, building a minimal prototyp
 
 ## 1. What it is
 
-Ride Board is a message board for trips. A passenger posts where they are going and what they would like to pay. Drivers who see the post contact the passenger directly. The two of them settle everything else between themselves.
+Ride Board is a message board for trips. A passenger posts where they are going. Drivers who see the post contact the passenger directly. The two of them settle everything else between themselves.
 
 The closest comparison is Craigslist, not Uber.
 
@@ -27,7 +27,6 @@ The app has two tabs: **I need a ride** for passengers and **I'm driving** for d
 ### Passenger
 - Chooses how to be contacted, for example by text message, and gives their number, email or username.
 - Selects a start point and an end point on a map. The post shows the exact address of each.
-- States what they would like to pay, as a starting point for negotiation.
 - Publishes the trip where nearby drivers can see it. Every trip is for right now, so there is no date or time to choose.
 - Has one trip posted at a time, and manages it on the passenger tab.
 - Edits the trip, or takes it down when they no longer need it.
@@ -40,7 +39,7 @@ The app has two tabs: **I need a ride** for passengers and **I'm driving** for d
 
 ### Happens outside the app
 - Messaging
-- Price negotiation and agreement
+- Price: the driver proposes one when they get in touch, and the board never shows or asks for it
 - Payment
 
 ### Not in the prototype
@@ -71,7 +70,6 @@ No login is needed for any step. Test only with made-up trips and the owner's ow
 | Field | Notes |
 |---|---|
 | Start and end | Exact coordinates and address for each |
-| Offer | Whole dollars |
 | Posting time | Used to delete the trip after 8 hours |
 | First name | |
 | Contact app and handle | Never included in the list of trips |

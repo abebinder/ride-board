@@ -12,12 +12,9 @@
 </script>
 
 <article class="trip">
-  <div class="top">
-    <div class="route">
-      <div class="stop">{trip.startLabel}</div>
-      <div class="stop end">{trip.endLabel}</div>
-    </div>
-    <div class="price-tag">${trip.offer}</div>
+  <div class="route">
+    <div class="stop">{trip.startLabel}</div>
+    <div class="stop end">{trip.endLabel}</div>
   </div>
   <p class="meta">{meta} · {postedAgo(trip, now)}</p>
   {@render children()}
