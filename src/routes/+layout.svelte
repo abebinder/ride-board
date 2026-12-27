@@ -13,7 +13,7 @@
 
   const tab = $derived(page.error ? null : { '/ride': 'ride', '/drive/[[trip]]': 'drive' }[page.route.id]);
 
-  const title = $derived(tab === 'drive' ? 'Trips near you | Ride Board' : 'Ride Board: a free bulletin board for rides');
+  const title = $derived(tab === 'drive' ? 'Trips near you | Ride Board' : "Need a ride? Post where you're going | Ride Board");
 
   $effect(() => { if (tab) localStorage.setItem('lastTab', tab); });
 </script>
