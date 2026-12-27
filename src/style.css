@@ -64,7 +64,6 @@ button:disabled { opacity: .6; cursor: default; }
 .contact { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
 .contact p { margin: 0 0 12px; overflow-wrap: anywhere; user-select: text; }
 #drive-detail .meta { margin-bottom: 0; }
-#drive-detail .meta + .meta { margin-top: 4px; }
 #drive-detail .actions { margin-top: 16px; }
 #my-trip .hint, #drive-blocked .hint { margin: 4px 0 16px; }
 #my-trip-card { margin-top: 14px; }
