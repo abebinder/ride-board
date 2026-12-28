@@ -55,7 +55,7 @@
     }
   });
 
-  // Moving a pin doesn't look anything up. The passenger confirms it first.
+  // Moving a pin never looks anything up. The passenger confirms it first.
   function movePin(which, point) {
     placing = which;
     change(which, { point, unconfirmed: true });
@@ -87,18 +87,12 @@
     } finally { stop.busy = false; }
   }
 
-  async function pinToAddress(which) {
+  async function pinToAddress() {
+    const which = placing;
     const places = await lookUp(which, () => findAddress(exact(stops[which].point)));
     if (!places) return;
     if (places.length) settle(which, { address: places[0].address, note: 'Filled in from your pin. Edit it if it looks wrong.' });
     else change(which, { note: 'No address found here. Type it yourself, or move the pin.' });
-  }
-
-  // Most trips start where the passenger is, so My location fills in the start, unless they already began on it.
-  function startHere({ lat, lng }) {
-    if (stops.start.point || stops.start.address.trim()) return;
-    movePin('start', { lat, lng });
-    pinToAddress('start');
   }
 
   async function addressToPin(which) {
@@ -164,10 +158,10 @@
       <span aria-hidden="true">B</span>Set end
     </button>
   </div>
-  <MapView bind:map locate locateZoom={17} onlocate={startHere} />
+  <MapView bind:map locate locateZoom={17} />
   <p class="hint" aria-live="polite">{mapHint}</p>
   {#if stops[placing].unconfirmed}
-    <button type="button" class="primary" id="confirm-pin" disabled={stops[placing].busy} onclick={() => pinToAddress(placing)}>Use this {placing} pin</button>
+    <button type="button" class="primary" id="confirm-pin" disabled={stops[placing].busy} onclick={pinToAddress}>Use this {placing} pin</button>
   {/if}
 
   <AddressField id="start-address" label="Start address" placeholder="123 Main St, Springfield" bind:stop={stops.start}

@@ -1,5 +1,4 @@
-// Where this person is, for the blue dot on the maps. It stays in the browser, except that
-// the post form uses it to fill in the start.
+// Where this person is, for the blue dot on the maps. It stays in the browser: nothing here is sent to the server.
 export const here = $state({ fix: null }); // { lat, lng, accuracy in meters }
 
 let started = null;

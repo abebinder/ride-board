@@ -4,8 +4,8 @@
   import { locationDot, makeMap } from '#lib/map.js';
 
   // `map` is the Leaflet map, for the parent to draw on. `locate` adds the My location button, which zooms in to at least
-  // `locateZoom` and then calls `onlocate`.
-  let { map = $bindable(), locate = false, locateZoom = 13, onlocate } = $props();
+  // `locateZoom`.
+  let { map = $bindable(), locate = false, locateZoom = 13 } = $props();
 
   // Phones only share location with https sites (or localhost), so hide the button elsewhere.
   const canLocate = window.isSecureContext && !!navigator.geolocation;
@@ -36,7 +36,6 @@
       await followLocation();
       map?.setView(here.fix, Math.max(map.getZoom(), locateZoom));
       label = 'My location';
-      onlocate?.(here.fix);
     } catch { label = 'Location unavailable'; }
     locating = false;
   }
