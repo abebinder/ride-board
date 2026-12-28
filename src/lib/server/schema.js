@@ -8,6 +8,8 @@ export const SCHEMA = [
     code_hash TEXT,
     posted_at TIMESTAMPTZ
   )`,
+  // Trips used to have a name and a price.
+  `ALTER TABLE trips DROP COLUMN IF EXISTS name, DROP COLUMN IF EXISTS offer`,
   // How often each visitor did something in one hour.
   `CREATE TABLE IF NOT EXISTS visits (
     visitor TEXT, action TEXT, hour TIMESTAMPTZ, count INTEGER,
