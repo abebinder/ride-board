@@ -32,6 +32,7 @@ footer a { color: var(--green); overflow-wrap: anywhere; }
 /* Maps */
 .map-wrap { position: relative; border-radius: var(--card); overflow: hidden; }
 .map { height: 40vh; min-height: 260px; background: #e8ecea; z-index: 0; }
+.me { box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; background: #1a73e8; box-shadow: 0 1px 5px #17181c66; }
 .locate { position: absolute; right: 10px; top: 10px; z-index: 1; background: #fff; border: 0; border-radius: 999px; padding: 10px 15px; font-size: 14px; font-weight: 600; box-shadow: 0 1px 5px #17181c40; }
 .pin { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; background: var(--green); color: #fff; font: 700 13px system-ui, sans-serif; box-shadow: 0 1px 5px #17181c66; }
 .pin.end { background: var(--ink); }

@@ -26,6 +26,14 @@ export const stopMarker = (which, point, options) => L.marker(point, {
   icon: icon(which === 'start' ? 'A' : 'B', which), title: which === 'start' ? 'Start' : 'End', ...options,
 });
 
+// The blue dot, with a circle for how far off it could be. Taps go through both to the map.
+export const locationDot = (fix) => L.layerGroup([
+  L.circle(fix, { radius: fix.accuracy, interactive: false, stroke: false, fillColor: '#1a73e8', fillOpacity: 0.15 }),
+  L.marker(fix, {
+    icon: L.divIcon({ className: 'me', iconSize: [20, 20] }), interactive: false, keyboard: false, zIndexOffset: -1000,
+  }),
+]);
+
 export const tripMarkers = (trip) =>
   L.layerGroup([stopMarker('start', trip.start), stopMarker('end', trip.end)]);
 

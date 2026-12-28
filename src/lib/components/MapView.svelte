@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
-  import { makeMap } from '#lib/map.js';
+  import { followLocation, here } from '#lib/location.svelte.js';
+  import { locationDot, makeMap } from '#lib/map.js';
 
   // `map` is the Leaflet map, for the parent to draw on.
   let { map = $bindable(), locate = false } = $props();
@@ -20,14 +21,22 @@
     return () => { watcher.disconnect(); made.remove(); map = undefined; };
   });
 
-  function findMe() {
+  $effect(() => {
+    if (!map || !locate || !here.fix) return;
+    const dot = locationDot(here.fix).addTo(map);
+    return () => dot.remove();
+  });
+
+  // The dot keeps moving after this, but the map only goes to it when the button is tapped.
+  async function findMe() {
     locating = true;
     label = 'Finding you';
-    const done = (text) => { locating = false; label = text; };
-    navigator.geolocation.getCurrentPosition(({ coords }) => {
-      map?.setView([coords.latitude, coords.longitude], 13);
-      done('My location');
-    }, () => done('Location unavailable'), { timeout: 10000 });
+    try {
+      await followLocation();
+      map?.setView(here.fix, Math.max(map.getZoom(), 13));
+      label = 'My location';
+    } catch { label = 'Location unavailable'; }
+    locating = false;
   }
 </script>
 
