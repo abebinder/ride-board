@@ -21,7 +21,6 @@
   });
   const stops = $state({ start: newStop(old?.startLabel, old?.start), end: newStop(old?.endLabel, old?.end) });
   const fields = $state({
-    name: old?.name ?? '',
     contactApp: contact?.app ?? 'sms', contactHandle: contact?.handle ?? '',
   });
   let placing = $state('start'); // which pin a tap on the map moves
@@ -169,10 +168,6 @@
   <AddressField id="end-address" label="End address" placeholder="456 Oak Ave, Springfield" bind:stop={stops.end}
     onfind={() => addressToPin('end')} ontype={() => typed('end')} onchoose={(place) => choose('end', place)} />
   <p class="hint">Drivers see these addresses and the exact pins.</p>
-
-  <label>First name
-    <input bind:value={fields.name} name="name" maxlength="30" autocomplete="given-name">
-  </label>
 
   <fieldset>
     <legend>Drivers contact you on</legend>

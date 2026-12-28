@@ -1,7 +1,7 @@
 <script>
-  import { postedAgo } from '#lib/trips.js';
+  import { distance, postedAgo } from '#lib/trips.js';
 
-  let { trip, meta, children } = $props();
+  let { trip, children } = $props();
   let now = $state(Date.now());
 
   // Keep the time right while the page stays open.
@@ -16,6 +16,6 @@
     <div class="stop">{trip.startLabel}</div>
     <div class="stop end">{trip.endLabel}</div>
   </div>
-  <p class="meta">{meta} · {postedAgo(trip, now)}</p>
+  <p class="meta">{distance(trip)} · {postedAgo(trip, now)}</p>
   {@render children()}
 </article>

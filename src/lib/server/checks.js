@@ -49,7 +49,6 @@ export function checkTrip(b) {
   const end = checkPoint(b.end, 'an end point');
   const startLabel = checkText(b.startLabel, 'the start address', 200);
   const endLabel = checkText(b.endLabel, 'the end address', 200);
-  const name = checkText(b.name, 'your first name', 30);
   const contactHandle = checkContact(b.contactApp, b.contactHandle);
-  return { start, startLabel, end, endLabel, name, contactApp: b.contactApp, contactHandle };
+  return { start, startLabel, end, endLabel, contactApp: b.contactApp, contactHandle };
 }

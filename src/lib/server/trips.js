@@ -16,7 +16,6 @@ const hash = (code) => crypto.createHash('sha256').update(String(code || '')).di
 const toColumns = (trip) => ({
   start_lat: trip.start.lat, start_lng: trip.start.lng, start_label: trip.startLabel,
   end_lat: trip.end.lat, end_lng: trip.end.lng, end_label: trip.endLabel,
-  name: trip.name,
   contact_app: trip.contactApp, contact_handle: trip.contactHandle,
 });
 
@@ -37,7 +36,7 @@ export async function listTrips() {
       id: t.id,
       start: { lat: t.start_lat, lng: t.start_lng }, startLabel: t.start_label,
       end: { lat: t.end_lat, lng: t.end_lng }, endLabel: t.end_label,
-      name: t.name, contactApp: t.contact_app,
+      contactApp: t.contact_app,
       postedAt: t.posted_at.getTime(), expiresAt: t.posted_at.getTime() + TRIP_LIFE,
     }));
 }

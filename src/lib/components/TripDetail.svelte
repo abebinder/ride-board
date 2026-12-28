@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { APPS, contactLink, googleMapsLink, messageFor } from '#lib/contact.js';
-  import { distance, fetchContact } from '#lib/trips.js';
+  import { fetchContact } from '#lib/trips.js';
   import TripCard from './TripCard.svelte';
 
   let { trip } = $props();
@@ -21,7 +21,7 @@
 
 <!-- No reset: DriveTab scrolls back to where the driver was in the list. -->
 <a class="back" href="/drive" data-sveltekit-reset="false">← Back to trips</a>
-<TripCard {trip} meta="{trip.name} · {distance(trip)}">
+<TripCard {trip}>
   <div class="contact">
     {#if contact}
       <p><strong>{APPS[contact.app].choice}: {handle}</strong></p>

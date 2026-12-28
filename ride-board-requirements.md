@@ -34,7 +34,7 @@ The app has two tabs: **I need a ride** for passengers and **I'm driving** for d
 
 ### Driver
 - Sees posted trips nearby. The driver tab is closed to anyone who has a trip posted, until they remove it.
-- Opens a trip to see its details, with links to contact the passenger and to see the route in Google Maps. The passenger's name and contact details show only there, not in the list.
+- Opens a trip to see its details, with links to contact the passenger and to see the route in Google Maps. The contact details show only there, not in the list.
 - Contacts the passenger on the passenger's chosen app and arranges any deal they like.
 
 ### Happens outside the app
@@ -47,7 +47,6 @@ The app has two tabs: **I need a ride** for passengers and **I'm driving** for d
 - Reporting posts
 
 ### Details
-- Passenger gives a first name.
 - Contact options, in this order: text message (the default), WhatsApp, email, Telegram.
 - The driver's first message is prefilled and opens in the chosen app.
 - A passenger can edit or remove their own post using a secret code saved on their device. With no accounts, the one-trip limit applies per device.
@@ -71,7 +70,6 @@ No login is needed for any step. Test only with made-up trips and the owner's ow
 |---|---|
 | Start and end | Exact coordinates and address for each |
 | Posting time | Used to delete the trip after 8 hours |
-| First name | |
 | Contact app and handle | Never included in the list of trips |
 | Edit code | Stored hashed |
 

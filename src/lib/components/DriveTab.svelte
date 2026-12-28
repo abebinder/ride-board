@@ -2,7 +2,7 @@
   import { tick, untrack } from 'svelte';
   import { goto } from '$app/navigation';
   import { distanceMarkers, fitTrip, tripMarkers } from '#lib/map.js';
-  import { distance, fetchTrips, findMine } from '#lib/trips.js';
+  import { fetchTrips, findMine } from '#lib/trips.js';
   import MapView from './MapView.svelte';
   import TripCard from './TripCard.svelte';
   import TripDetail from './TripDetail.svelte';
@@ -86,9 +86,8 @@
     {#if problem}
       <p class="empty">{problem}</p>
     {:else}
-      <!-- The list leaves out the passenger's name. It's in the details. -->
       {#each nearby as trip (trip.id)}
-        <TripCard {trip} meta={distance(trip)}>
+        <TripCard {trip}>
           <a class="secondary" href="/drive/{trip.id}">Show details</a>
         </TripCard>
       {:else}

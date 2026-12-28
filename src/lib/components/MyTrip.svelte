@@ -1,7 +1,7 @@
 <script>
   import { APPS } from '#lib/contact.js';
   import { fitTrip, tripMarkers } from '#lib/map.js';
-  import { distance, fetchContact, removeTrip } from '#lib/trips.js';
+  import { fetchContact, removeTrip } from '#lib/trips.js';
   import MapView from './MapView.svelte';
   import TripCard from './TripCard.svelte';
 
@@ -34,7 +34,7 @@
   <p class="hint">Drivers can see it until {until}. They'll contact you by {APPS[trip.contactApp].name}.</p>
   <MapView bind:map />
   <div id="my-trip-card">
-    <TripCard {trip} meta="{trip.name} · {distance(trip)}">
+    <TripCard {trip}>
       <div class="actions">
         <button type="button" class="primary" disabled={busy} onclick={edit}>Edit</button>
         <button type="button" class="secondary danger" disabled={busy} onclick={remove}>Remove</button>
